@@ -1,0 +1,692 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserRole {
+  MEMBER
+  ADMIN
+}
+
+enum OAuthProvider {
+  GOOGLE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum PwaStartPage {
+  LAST_OPENED
+  DASHBOARD
+  LIGHT_JOURNEY
+}
+
+enum AmalanCategory {
+  SHALAT
+  DZIKIR
+  TILAWAH
+  PUASA
+  SEDEKAH
+  HAFALAN
+}
+
+enum AmalanTargetType {
+  CHECK
+  COUNT
+}
+
+enum KabarHatiMood {
+  FAR
+  SCATTERED
+  PRESENT
+  DEEPLY_PRESENT
+}
+
+enum TadabburVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum TadabburStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ArticleStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  NEEDS_REVISION
+}
+
+enum StarSourceType {
+  LIGHT_JOURNEY_DAILY
+  LIGHT_JOURNEY_WEEKLY
+  TADABBUR_PUBLIC
+  ARTICLE_PUBLISHED
+  REDEEM_EBOOK
+  REDEEM_COURSE
+  REDEEM_PRODUCT
+}
+
+enum LeaderboardCategory {
+  LIGHT_JOURNEY
+  ARTICLE
+  TADABBUR
+}
+
+enum TicketStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum ProductType {
+  PHYSICAL
+  EBOOK
+  COURSE_BUNDLE
+  CARD_DECK
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MIDTRANS
+  STARS
+}
+
+enum CardDeckType {
+  HOTD
+  EMYA
+}
+
+// ==========================================
+// 1. AUTH, USER, PROFILE & SETTINGS
+// ==========================================
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String?  @map("password_hash")
+  role         UserRole @default(MEMBER)
+  isVerified   Boolean  @default(false) @map("is_verified")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  oauthAccounts      OAuthAccount[]
+  refreshTokens      RefreshToken[]
+  profile            Profile?
+  settings           UserSettings?
+  userAmalans        UserAmalan[]
+  dailyAmalanLogs    DailyAmalanLog[]
+  menstruationCycles MenstruationCycle[]
+  kabarHatiLogs      KabarHatiLog[]
+  taakhiMemberships  TaakhiMember[]
+  memorizationRanges MemorizationRange[]
+  murajaahLogs       MurajaahLog[]
+  tadabburEntries    TadabburEntry[]
+  articles           Article[]
+  starLedgers        StarLedger[]
+  leaderboardOptIns  LeaderboardOptIn[]
+  achievements       UserAchievement[]
+  enrollments        Enrollment[]
+  lessonProgresses   LessonProgress[]
+  certificates       Certificate[]
+  boughtTickets      EventTicket[]       @relation("TicketBuyer")
+  ownedTickets       EventTicket[]       @relation("TicketOwner")
+  orders             Order[]
+  unlockedCards      UserUnlockedCard[]
+  notifications      Notification[]
+
+  @@map("users")
+}
+
+model OAuthAccount {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  provider          OAuthProvider
+  providerAccountId String        @map("provider_account_id")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("oauth_accounts")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Profile {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @unique @map("user_id") @db.Uuid
+  fullName       String       @map("full_name")
+  username       String?      @unique
+  gender         Gender?
+  avatarUrl      String?      @map("avatar_url")
+  whatsapp       String?
+  birthDate      DateTime?    @map("birth_date") @db.Date
+  originCity     String?      @map("origin_city")
+  currentCity    String?      @map("current_city")
+  bio            String?      @db.VarChar(500)
+  isPublicAuthor Boolean      @default(false) @map("is_public_author")
+  authorSlug     String?      @unique @map("author_slug")
+  socialLinks    Json?        @map("social_links")
+  pwaStartPage   PwaStartPage @default(DASHBOARD) @map("pwa_start_page")
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model UserSettings {
+  id                   String   @id @default(uuid()) @db.Uuid
+  userId               String   @unique @map("user_id") @db.Uuid
+  prayerCityId         String   @default("1301") @map("prayer_city_id")
+  prayerCityName       String   @default("Kota Jakarta") @map("prayer_city_name")
+  dailyLessonGoal      Int      @default(1) @map("daily_lesson_goal")
+  emailCourseUpdates   Boolean  @default(true) @map("email_course_updates")
+  emailNewMaterials    Boolean  @default(true) @map("email_new_materials")
+  emailTransactions    Boolean  @default(true) @map("email_transactions")
+  emailWeeklySummary   Boolean  @default(true) @map("email_weekly_summary")
+  emailPromos          Boolean  @default(false) @map("email_promos")
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// ==========================================
+// 2. LIGHT JOURNEY, KABAR HATI & TA'AKHI
+// ==========================================
+
+model AmalanTemplate {
+  id         String           @id @default(uuid()) @db.Uuid
+  title      String
+  category   AmalanCategory
+  targetType AmalanTargetType @default(CHECK) @map("target_type")
+  targetLink String?          @map("target_link")
+  isDefault  Boolean          @default(true) @map("is_default")
+  sortOrder  Int              @default(0) @map("sort_order")
+
+  userAmalans UserAmalan[]
+
+  @@map("amalan_templates")
+}
+
+model UserAmalan {
+  id          String           @id @default(uuid()) @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  templateId  String?          @map("template_id") @db.Uuid
+  customTitle String           @map("custom_title")
+  category    AmalanCategory
+  targetType  AmalanTargetType @default(CHECK) @map("target_type")
+  targetLink  String?          @map("target_link")
+  isActive    Boolean          @default(true) @map("is_active")
+  sortOrder   Int              @default(0) @map("sort_order")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template  AmalanTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  dailyLogs DailyAmalanLog[]
+
+  @@index([userId, isActive])
+  @@map("user_amalans")
+}
+
+model DailyAmalanLog {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  userAmalanId  String    @map("user_amalan_id") @db.Uuid
+  dateGregorian DateTime  @map("date_gregorian") @db.Date
+  dateHijri     String    @map("date_hijri")
+  isCompleted   Boolean   @default(false) @map("is_completed")
+  completedAt   DateTime? @map("completed_at") @db.Timestamptz
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAmalan UserAmalan @relation(fields: [userAmalanId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, userAmalanId, dateGregorian])
+  @@index([userId, dateGregorian])
+  @@map("daily_amalan_logs")
+}
+
+model MenstruationCycle {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startDate])
+  @@map("menstruation_cycles")
+}
+
+model KabarHatiLog {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  dateGregorian DateTime      @map("date_gregorian") @db.Date
+  mood          KabarHatiMood
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateGregorian])
+  @@map("kabar_hati_logs")
+}
+
+model TaakhiGroup {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  inviteCode String   @unique @map("invite_code")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  members TaakhiMember[]
+
+  @@map("taakhi_groups")
+}
+
+model TaakhiMember {
+  id       String   @id @default(uuid()) @db.Uuid
+  groupId  String   @map("group_id") @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  joinedAt DateTime @default(now()) @map("joined_at") @db.Timestamptz
+
+  group TaakhiGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@map("taakhi_members")
+}
+
+// ==========================================
+// 3. GUARDIAN OF THE LIGHT (HAFALAN)
+// ==========================================
+
+model MemorizationRange {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  surahNumber Int      @map("surah_number")
+  startAyah   Int      @map("start_ayah")
+  endAyah     Int      @map("end_ayah")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  murajaahLogs MurajaahLog[]
+
+  @@index([userId])
+  @@map("memorization_ranges")
+}
+
+model MurajaahLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  rangeId      String   @map("range_id") @db.Uuid
+  reviewedDate DateTime @map("reviewed_date") @db.Date
+  reviewedAt   DateTime @default(now()) @map("reviewed_at") @db.Timestamptz
+
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  range MemorizationRange @relation(fields: [rangeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, rangeId, reviewedDate])
+  @@index([userId, reviewedDate])
+  @@map("murajaah_logs")
+}
+
+// ==========================================
+// 4. TADABBUR & ARTIKEL KOMUNITAS
+// ==========================================
+
+model TadabburEntry {
+  id          String             @id @default(uuid()) @db.Uuid
+  userId      String             @map("user_id") @db.Uuid
+  ayahRefs    Json               @map("ayah_refs")
+  content     String             @db.Text
+  whatToCarry String?            @map("what_to_carry") @db.VarChar(2000)
+  visibility  TadabburVisibility @default(PRIVATE)
+  status      TadabburStatus     @default(DRAFT)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([visibility, status, createdAt])
+  @@map("tadabbur_entries")
+}
+
+model Article {
+  id           String        @id @default(uuid()) @db.Uuid
+  authorId     String        @map("author_id") @db.Uuid
+  title        String
+  slug         String        @unique
+  excerpt      String        @db.VarChar(300)
+  content      String        @db.Text
+  coverUrl     String?       @map("cover_url")
+  tags         String[]
+  isOfficial   Boolean       @default(false) @map("is_official")
+  status       ArticleStatus @default(DRAFT)
+  reviewerNote String?       @map("reviewer_note")
+  publishedAt  DateTime?     @map("published_at") @db.Timestamptz
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([status, publishedAt])
+  @@index([authorId])
+  @@map("articles")
+}
+
+// ==========================================
+// 5. EKONOMI BINTANG, KLASEMEN & PENCAPAIAN
+// ==========================================
+
+model StarLedger {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  amount      Int
+  sourceType  StarSourceType @map("source_type")
+  referenceId String         @unique @map("reference_id")
+  monthKey    String         @map("month_key")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, monthKey])
+  @@index([monthKey, sourceType])
+  @@map("star_ledgers")
+}
+
+model LeaderboardOptIn {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  monthKey  String              @map("month_key")
+  category  LeaderboardCategory
+  isVisible Boolean             @default(false) @map("is_visible")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, monthKey, category])
+  @@map("leaderboard_opt_ins")
+}
+
+model Achievement {
+  id          String @id @default(uuid()) @db.Uuid
+  code        String @unique
+  title       String
+  description String
+  points      Int    @default(0)
+  iconName    String @map("icon_name")
+
+  userAchievements UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  achievementId String   @map("achievement_id") @db.Uuid
+  unlockedAt    DateTime @default(now()) @map("unlocked_at") @db.Timestamptz
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+// ==========================================
+// 6. KELAS, EVENT, PRODUK, ORDER & KARTU QR
+// ==========================================
+
+model Course {
+  id           String   @id @default(uuid()) @db.Uuid
+  title        String
+  slug         String   @unique
+  description  String   @db.Text
+  thumbnailUrl String?  @map("thumbnail_url")
+  priceIdr     Int      @default(0) @map("price_idr")
+  priceStars   Int?     @map("price_stars")
+  isPublished  Boolean  @default(false) @map("is_published")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  lessons      CourseLesson[]
+  enrollments  Enrollment[]
+  certificates Certificate[]
+
+  @@map("courses")
+}
+
+model CourseLesson {
+  id              String  @id @default(uuid()) @db.Uuid
+  courseId        String  @map("course_id") @db.Uuid
+  title           String
+  content         String? @db.Text
+  videoUrl        String? @map("video_url")
+  durationMinutes Int     @default(0) @map("duration_minutes")
+  sortOrder       Int     @default(0) @map("sort_order")
+  isFreePreview   Boolean @default(false) @map("is_free_preview")
+
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progresses LessonProgress[]
+
+  @@index([courseId, sortOrder])
+  @@map("course_lessons")
+}
+
+model Enrollment {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  courseId   String   @map("course_id") @db.Uuid
+  enrolledAt DateTime @default(now()) @map("enrolled_at") @db.Timestamptz
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  lessonId    String    @map("lesson_id") @db.Uuid
+  isCompleted Boolean   @default(false) @map("is_completed")
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progresses")
+}
+
+model Certificate {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  courseId        String   @map("course_id") @db.Uuid
+  certificateCode String   @unique @map("certificate_code")
+  issuedAt        DateTime @default(now()) @map("issued_at") @db.Timestamptz
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("certificates")
+}
+
+model Event {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String   @unique
+  description String   @db.Text
+  bannerUrl   String?  @map("banner_url")
+  isOnline    Boolean  @default(false) @map("is_online")
+  location    String?
+  startDate   DateTime @map("start_date") @db.Timestamptz
+  endDate     DateTime @map("end_date") @db.Timestamptz
+  isPublished Boolean  @default(false) @map("is_published")
+
+  quotas  EventQuota[]
+  tickets EventTicket[]
+
+  @@map("events")
+}
+
+model EventQuota {
+  id               String @id @default(uuid()) @db.Uuid
+  eventId          String @map("event_id") @db.Uuid
+  meetingPointName String @map("meeting_point_name")
+  maxQuota         Int    @map("max_quota")
+  priceIdr         Int    @map("price_idr")
+
+  event   Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tickets EventTicket[]
+
+  @@map("event_quotas")
+}
+
+model EventTicket {
+  id                  String       @id @default(uuid()) @db.Uuid
+  eventId             String       @map("event_id") @db.Uuid
+  quotaId             String       @map("quota_id") @db.Uuid
+  buyerId             String       @map("buyer_id") @db.Uuid
+  ownerId             String?      @map("owner_id") @db.Uuid
+  participantName     String       @map("participant_name")
+  participantWhatsapp String       @map("participant_whatsapp")
+  ticketCode          String       @unique @map("ticket_code")
+  status              TicketStatus @default(PENDING)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  event Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  quota EventQuota @relation(fields: [quotaId], references: [id], onDelete: Cascade)
+  buyer User       @relation("TicketBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  owner User?      @relation("TicketOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@index([buyerId])
+  @@index([ownerId])
+  @@map("event_tickets")
+}
+
+model Product {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String      @unique
+  description String      @db.Text
+  type        ProductType
+  imageUrl    String?     @map("image_url")
+  priceIdr    Int         @map("price_idr")
+  priceStars  Int?        @map("price_stars")
+  stock       Int         @default(0)
+  isActive    Boolean     @default(true) @map("is_active")
+
+  orderItems OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  orderCode       String        @unique @map("order_code")
+  totalIdr        Int           @default(0) @map("total_idr")
+  totalStars      Int           @default(0) @map("total_stars")
+  paymentMethod   PaymentMethod @map("payment_method")
+  midtransSnapUrl String?       @map("midtrans_snap_url")
+  status          OrderStatus   @default(PENDING)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  paidAt          DateTime?     @map("paid_at") @db.Timestamptz
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items OrderItem[]
+
+  @@index([userId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String @id @default(uuid()) @db.Uuid
+  orderId   String @map("order_id") @db.Uuid
+  productId String @map("product_id") @db.Uuid
+  quantity  Int    @default(1)
+  priceIdr  Int    @map("price_idr")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("order_items")
+}
+
+model QrCard {
+  id                String       @id @default(uuid()) @db.Uuid
+  deckType          CardDeckType @map("deck_type")
+  cardNumber        Int          @map("card_number")
+  qrTokenHash       String       @unique @map("qr_token_hash")
+  title             String
+  reflectionContent String       @map("reflection_content") @db.Text
+
+  unlockedBy UserUnlockedCard[]
+
+  @@unique([deckType, cardNumber])
+  @@map("qr_cards")
+}
+
+model UserUnlockedCard {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  cardId     String   @map("card_id") @db.Uuid
+  unlockedAt DateTime @default(now()) @map("unlocked_at") @db.Timestamptz
+
+  user User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card QrCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cardId])
+  @@map("user_unlocked_cards")
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  type      String
+  title     String
+  body      String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
