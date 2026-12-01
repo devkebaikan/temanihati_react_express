@@ -210,32 +210,30 @@ export function LightJourneyPage() {
       )}
 
       {/* Header & Hijri Info */}
-      <section className="rounded-4xl bg-hero-gradient border border-rose-100 p-6 shadow-card">
+      <section className="card bg-petal-soft">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-rose-600">
-                Light Journey
-              </span>
+              <span className="section-label !mb-0">Light Journey</span>
               {hijriInfo.isAyyamulBidh && (
-                <span className="rounded-full bg-cream-100 px-2.5 py-0.5 text-[11px] font-semibold text-cream-800 border border-cream-200">
+                <span className="tag">
                   Ayyamul Bidh ({hijriInfo.dayNumber} H)
                 </span>
               )}
             </div>
-            <h1 className="mt-1 font-display text-2xl font-semibold text-[#2b1722]">
+            <h1 className="mt-2 font-display text-2xl font-semibold text-[#2b1722]">
               {formatIndonesianDate(selectedDate)}
             </h1>
             <p className="text-sm text-[#6c5260]">{hijriInfo.formatted}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2b1722] shadow-card">
-              <Flame size={15} weight="fill" className="text-rose-500" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2b1722] border border-[#ebd9e0] shadow-sm">
+              <Flame size={15} weight="fill" className="text-[#be416a]" />
               <span>{overview.streak} Hari Streak</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3.5 py-1.5 text-xs font-semibold text-cream-800 border border-cream-200">
-              <Star size={15} weight="fill" className="text-cream-500" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#784a28] border border-[#ebd9e0] shadow-sm">
+              <Star size={15} weight="fill" className="text-[#c4824d]" />
               <span>{overview.starBalance} Bintang</span>
             </span>
           </div>
@@ -252,8 +250,8 @@ export function LightJourneyPage() {
                 onClick={() => setSelectedDate(d.date)}
                 className={`flex flex-col items-center rounded-2xl py-2 text-xs transition-all ${
                   isSelected
-                    ? 'bg-cta-gradient text-white shadow-soft'
-                    : 'bg-white/80 text-[#6c5260] hover:bg-white'
+                    ? 'bg-[#be416a] text-white shadow-sm'
+                    : 'bg-white/85 text-[#6c5260] border border-[#ebd9e0]/60 hover:bg-white'
                 }`}
               >
                 <span className="text-[10px] uppercase">{d.shortDay}</span>

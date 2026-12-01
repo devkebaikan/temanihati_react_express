@@ -1,3 +1,4 @@
+import path from "path";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
@@ -8,12 +9,23 @@ import {
   notFoundHandler,
 } from "./middlewares/error.middleware";
 import { authRouter } from "./modules/auth/auth.routes";
+import { adminRouter } from "./modules/admin/admin.routes";
+import { articlesRouter } from "./modules/articles/articles.routes";
+import { coursesRouter } from "./modules/courses/courses.routes";
+import { eventsRouter } from "./modules/events/events.routes";
 import { lightJourneyRouter } from "./modules/light-journey/light-journey.routes";
+import { profileRouter } from "./modules/profile/profile.routes";
+import { tadabburRouter } from "./modules/tadabbur/tadabbur.routes";
+import { uploadRouter } from "./modules/upload/upload.routes";
 
 export function createApp() {
   const app = express();
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    }),
+  );
   app.use(
     cors({
       origin: env.FRONTEND_URL,
@@ -22,6 +34,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+  app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
   app.get("/api/v1/health", (_req, res) => {
     res.json({
@@ -32,7 +45,14 @@ export function createApp() {
   });
 
   app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/admin", adminRouter);
+  app.use("/api/v1/articles", articlesRouter);
+  app.use("/api/v1/courses", coursesRouter);
+  app.use("/api/v1/events", eventsRouter);
+  app.use("/api/v1/upload", uploadRouter);
   app.use("/api/v1/light-journey", lightJourneyRouter);
+  app.use("/api/v1/profile", profileRouter);
+  app.use("/api/v1/tadabbur", tadabburRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

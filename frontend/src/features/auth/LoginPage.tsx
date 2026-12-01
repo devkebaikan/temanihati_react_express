@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Heart, SignIn } from '@phosphor-icons/react';
+import { SignIn } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -50,12 +50,14 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-12rem)] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-4xl border border-rose-100 bg-white p-7 shadow-soft sm:p-8">
+      <div className="card w-full">
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cta-gradient text-white shadow-soft">
-            <Heart size={24} weight="fill" />
-          </span>
-          <h1 className="mt-4 font-display text-2xl font-semibold text-[#2b1722]">
+          <img
+            src="/image/th2.png"
+            alt="Temani Hati"
+            className="h-10 w-auto object-contain"
+          />
+          <h1 className="mt-5 font-display text-2xl font-semibold text-[#2b1722]">
             Selamat Datang Kembali
           </h1>
           <p className="mt-1 text-sm text-[#6c5260]">
@@ -64,7 +66,7 @@ export function LoginPage() {
         </div>
 
         {serverError && (
-          <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="mt-5 rounded-2xl border border-[#ebd9e0] bg-[#fdf4f7] px-4 py-3 text-sm text-[#982d50]">
             {serverError}
           </div>
         )}
@@ -73,7 +75,7 @@ export function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-[#2b1722]"
+              className="block text-sm font-medium text-[#2b1722] mb-1.5"
             >
               Email
             </label>
@@ -83,17 +85,17 @@ export function LoginPage() {
               autoComplete="email"
               placeholder="nama@email.com"
               {...register('email')}
-              className="mt-1.5 w-full rounded-2xl border border-rose-200 bg-blush-50/40 px-4 py-2.5 text-sm text-[#2b1722] placeholder:text-[#6c5260]/60 focus:border-rose-500 focus:bg-white focus:outline-none"
+              className="input-pill"
             />
             {errors.email && (
-              <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-[#be416a]">{errors.email.message}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-[#2b1722]"
+              className="block text-sm font-medium text-[#2b1722] mb-1.5"
             >
               Password
             </label>
@@ -103,10 +105,10 @@ export function LoginPage() {
               autoComplete="current-password"
               placeholder="••••••••"
               {...register('password')}
-              className="mt-1.5 w-full rounded-2xl border border-rose-200 bg-blush-50/40 px-4 py-2.5 text-sm text-[#2b1722] placeholder:text-[#6c5260]/60 focus:border-rose-500 focus:bg-white focus:outline-none"
+              className="input-pill"
             />
             {errors.password && (
-              <p className="mt-1 text-xs text-rose-600">
+              <p className="mt-1 text-xs text-[#be416a]">
                 {errors.password.message}
               </p>
             )}
@@ -115,7 +117,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-cta-gradient px-5 py-3 text-sm font-semibold text-white shadow-soft hover:opacity-95 disabled:opacity-60 transition-opacity"
+            className="btn-primary w-full py-3"
           >
             <SignIn size={18} />
             <span>{isSubmitting ? 'Memproses...' : 'Masuk'}</span>
@@ -126,7 +128,7 @@ export function LoginPage() {
           Belum punya akun?{' '}
           <Link
             to="/register"
-            className="font-semibold text-rose-600 hover:underline"
+            className="font-semibold text-[#be416a] hover:underline"
           >
             Daftar sekarang
           </Link>

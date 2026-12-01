@@ -93,3 +93,32 @@ export async function apiFetch<T>(
 
   return json as T;
 }
+
+export async function uploadImageApi(file: File): Promise<string> {
+  const { accessToken } = useAuthStore.getState();
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const headers = new Headers();
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`);
+  }
+
+  const res = await fetch(`${API_BASE_URL}/upload`, {
+    method: 'POST',
+    headers,
+    body: formData,
+    credentials: 'include',
+  });
+
+  const json = await res.json().catch(() => ({
+    success: false,
+    message: 'Gagal mengunggah gambar',
+  }));
+
+  if (!res.ok) {
+    throw new ApiError(json.message || 'Gagal mengunggah gambar', res.status);
+  }
+
+  return (json as ApiResponse<{ url: string }>).data.url;
+}

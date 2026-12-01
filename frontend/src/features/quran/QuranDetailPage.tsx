@@ -21,6 +21,16 @@ import {
 import { QARI_OPTIONS } from './quranTypes';
 
 type FontSizeKey = 'sm' | 'md' | 'lg' | 'xl';
+type ViewMode = 'list' | 'mushaf';
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+function toArabicDigits(num: number): string {
+  return String(num)
+    .split('')
+    .map((d) => ARABIC_DIGITS[Number(d)] ?? d)
+    .join('');
+}
 
 const ARABIC_SIZE_CLASS: Record<FontSizeKey, string> = {
   sm: 'text-2xl leading-[2.2]',
@@ -34,6 +44,7 @@ export function QuranDetailPage() {
   const num = Number(surahNumber) || 1;
   const location = useLocation();
 
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [fontSize, setFontSize] = useState<FontSizeKey>('md');
   const [showLatin, setShowLatin] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
@@ -175,10 +186,10 @@ export function QuranDetailPage() {
       </div>
 
       {/* Surah Header */}
-      <section className="rounded-4xl bg-hero-gradient border border-rose-100 p-6 shadow-card sm:p-8">
+      <section className="card bg-petal-soft">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-rose-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#be416a]">
               Surah ke-{surah.nomor} · {surah.tempatTurun} · {surah.jumlahAyat} Ayat
             </p>
             <h1 className="mt-1 font-display text-3xl font-semibold text-[#2b1722]">
@@ -186,18 +197,18 @@ export function QuranDetailPage() {
             </h1>
             <p className="text-sm text-[#6c5260]">{surah.arti}</p>
           </div>
-          <p className="font-arabic text-4xl text-rose-900">{surah.nama}</p>
+          <p className="font-arabic text-4xl text-[#982d50]">{surah.nama}</p>
         </div>
 
         {/* Audio & Display Controls */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rose-100 pt-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#ebd9e0] pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() =>
                 toggleAudio(surahAudioKey, surah.audioFull[qariId])
               }
-              className="inline-flex items-center gap-2 rounded-full bg-cta-gradient px-4 py-2 text-xs font-semibold text-white shadow-soft"
+              className="btn-primary text-xs px-4 py-2"
             >
               {isSurahPlaying ? (
                 <Pause size={15} weight="fill" />
@@ -207,8 +218,8 @@ export function QuranDetailPage() {
               <span>{isSurahPlaying ? 'Jeda Surah' : 'Putar Full Surah'}</span>
             </button>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs">
-              <SpeakerHigh size={14} className="text-rose-600" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#ebd9e0] bg-white px-3 py-1.5 text-xs">
+              <SpeakerHigh size={14} className="text-[#be416a]" />
               <select
                 aria-label="Pilih Qari"
                 value={qariId}
@@ -229,7 +240,33 @@ export function QuranDetailPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full border border-rose-200 bg-white p-0.5 text-[11px] font-semibold">
+            {/* View Mode Toggle: List vs Mushaf */}
+            <div className="inline-flex rounded-full border border-[#ebd9e0] bg-white p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                className={`rounded-full px-3 py-1 transition-colors ${
+                  viewMode === 'list'
+                    ? 'bg-[#be416a] text-white'
+                    : 'text-[#6c5260] hover:text-[#be416a]'
+                }`}
+              >
+                List
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('mushaf')}
+                className={`rounded-full px-3 py-1 transition-colors ${
+                  viewMode === 'mushaf'
+                    ? 'bg-[#be416a] text-white'
+                    : 'text-[#6c5260] hover:text-[#be416a]'
+                }`}
+              >
+                Mushaf (Ayat Saja)
+              </button>
+            </div>
+
+            <div className="inline-flex rounded-full border border-[#ebd9e0] bg-white p-0.5 text-[11px] font-semibold">
               {(['sm', 'md', 'lg', 'xl'] as FontSizeKey[]).map((sz) => (
                 <button
                   key={sz}
@@ -237,8 +274,8 @@ export function QuranDetailPage() {
                   onClick={() => setFontSize(sz)}
                   className={`rounded-full px-2.5 py-1 uppercase ${
                     fontSize === sz
-                      ? 'bg-rose-500 text-white'
-                      : 'text-[#6c5260] hover:text-rose-700'
+                      ? 'bg-[#be416a] text-white'
+                      : 'text-[#6c5260] hover:text-[#be416a]'
                   }`}
                 >
                   {sz}
@@ -246,28 +283,32 @@ export function QuranDetailPage() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowLatin((v) => !v)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                showLatin
-                  ? 'border-rose-300 bg-rose-50 text-rose-800'
-                  : 'border-rose-100 bg-white text-[#6c5260]'
-              }`}
-            >
-              Latin
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowTranslation((v) => !v)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                showTranslation
-                  ? 'border-rose-300 bg-rose-50 text-rose-800'
-                  : 'border-rose-100 bg-white text-[#6c5260]'
-              }`}
-            >
-              Terjemahan
-            </button>
+            {viewMode === 'list' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowLatin((v) => !v)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                    showLatin
+                      ? 'border-[#be416a]/40 bg-[#f6ede9] text-[#982d50]'
+                      : 'border-[#ebd9e0] bg-white text-[#6c5260]'
+                  }`}
+                >
+                  Latin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTranslation((v) => !v)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                    showTranslation
+                      ? 'border-[#be416a]/40 bg-[#f6ede9] text-[#982d50]'
+                      : 'border-[#ebd9e0] bg-white text-[#6c5260]'
+                  }`}
+                >
+                  Terjemahan
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -281,114 +322,155 @@ export function QuranDetailPage() {
         </div>
       )}
 
-      {/* Ayah List */}
-      <div className="mt-6 space-y-4">
-        {surah.ayat.map((ayah) => {
-          const ayahKey = `ayah-${surah.nomor}-${ayah.nomorAyat}`;
-          const isAyahPlaying = activeKey === ayahKey && isPlaying;
-          const isBookmarked = bookmarkedAyah === ayah.nomorAyat;
+      {/* Ayah Display: Flowing Inline Mushaf Mode vs List Mode */}
+      {viewMode === 'mushaf' ? (
+        <section className="card mt-6 p-6 sm:p-10">
+          <p className="mb-4 text-center text-xs text-[#6c5260]">
+            Ketuk ayat mana saja untuk memutar atau menjeda audio murottal.
+          </p>
+          <div
+            dir="rtl"
+            className={`font-arabic text-justify leading-[2.85] text-[#2b1722] ${ARABIC_SIZE_CLASS[fontSize]}`}
+          >
+            {surah.ayat.map((ayah) => {
+              const ayahKey = `ayah-${surah.nomor}-${ayah.nomorAyat}`;
+              const isAyahPlaying = activeKey === ayahKey && isPlaying;
 
-          return (
-            <article
-              key={ayah.nomorAyat}
-              id={`ayat-${ayah.nomorAyat}`}
-              className={`rounded-3xl border bg-white p-5 shadow-card transition-colors sm:p-6 ${
-                isBookmarked
-                  ? 'border-rose-400 ring-1 ring-rose-200'
-                  : 'border-rose-100'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-50 pb-3">
-                <span className="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-full bg-blush-50 px-2.5 text-xs font-semibold text-rose-800">
-                  {surah.nomor}:{ayah.nomorAyat}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => toggleAudio(ayahKey, ayah.audio[qariId])}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-                      isAyahPlaying
-                        ? 'bg-rose-500 text-white'
-                        : 'bg-blush-50 text-rose-700 hover:bg-rose-100'
-                    }`}
-                  >
-                    {isAyahPlaying ? (
-                      <Pause size={13} weight="fill" />
-                    ) : (
-                      <Play size={13} weight="fill" />
-                    )}
-                    <span>{isAyahPlaying ? 'Jeda' : 'Dengar'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleCopyAyah(
-                        ayah.nomorAyat,
-                        ayah.teksArab,
-                        ayah.teksIndonesia,
-                      )
+              return (
+                <span
+                  key={ayah.nomorAyat}
+                  id={`ayat-${ayah.nomorAyat}`}
+                  onClick={() => toggleAudio(ayahKey, ayah.audio[qariId])}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleAudio(ayahKey, ayah.audio[qariId]);
                     }
-                    className="inline-flex items-center gap-1 rounded-full bg-blush-50 px-2.5 py-1 text-xs font-medium text-[#6c5260] hover:bg-rose-100 hover:text-rose-800"
-                  >
-                    {copiedAyah === ayah.nomorAyat ? (
-                      <Check size={13} className="text-emerald-600" />
-                    ) : (
-                      <Copy size={13} />
-                    )}
-                    <span>
-                      {copiedAyah === ayah.nomorAyat ? 'Tersalin' : 'Salin'}
-                    </span>
-                  </button>
+                  }}
+                  className={`cursor-pointer rounded-lg px-1 transition-colors hover:bg-[#f6ede9] ${
+                    isAyahPlaying ? 'bg-[#f6ede9] text-[#be416a]' : ''
+                  }`}
+                >
+                  {ayah.teksArab}{' '}
+                  <span className="inline-block px-1 text-[#be416a] select-none">
+                    ﴿{toArabicDigits(ayah.nomorAyat)}﴾
+                  </span>{' '}
+                </span>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <div className="mt-6 space-y-4">
+          {surah.ayat.map((ayah) => {
+            const ayahKey = `ayah-${surah.nomor}-${ayah.nomorAyat}`;
+            const isAyahPlaying = activeKey === ayahKey && isPlaying;
+            const isBookmarked = bookmarkedAyah === ayah.nomorAyat;
 
-                  <button
-                    type="button"
-                    onClick={() => handleBookmark(ayah.nomorAyat)}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                      isBookmarked
-                        ? 'bg-rose-100 text-rose-800'
-                        : 'bg-blush-50 text-[#6c5260] hover:bg-rose-100 hover:text-rose-800'
-                    }`}
-                  >
-                    <BookmarkSimple
-                      size={13}
-                      weight={isBookmarked ? 'fill' : 'regular'}
-                    />
-                    <span>{isBookmarked ? 'Ditandai' : 'Tandai'}</span>
-                  </button>
-
-                  <Link
-                    to={`/tadabbur?surah=${surah.nomor}&ayah=${ayah.nomorAyat}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-blush-50 px-2.5 py-1 text-xs font-medium text-[#6c5260] hover:bg-rose-100 hover:text-rose-800"
-                  >
-                    <Notebook size={13} />
-                    <span>Tadabbur</span>
-                  </Link>
-                </div>
-              </div>
-
-              <p
-                className={`font-arabic mt-5 text-right text-[#2b1722] ${ARABIC_SIZE_CLASS[fontSize]}`}
+            return (
+              <article
+                key={ayah.nomorAyat}
+                id={`ayat-${ayah.nomorAyat}`}
+                className={`rounded-3xl border bg-white p-5 shadow-card transition-colors sm:p-6 ${
+                  isBookmarked
+                    ? 'border-rose-400 ring-1 ring-rose-200'
+                    : 'border-rose-100'
+                }`}
               >
-                {ayah.teksArab}
-              </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-50 pb-3">
+                  <span className="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-full bg-blush-50 px-2.5 text-xs font-semibold text-rose-800">
+                    {surah.nomor}:{ayah.nomorAyat}
+                  </span>
 
-              {showLatin && (
-                <p className="mt-4 text-sm italic text-rose-800/90">
-                  {ayah.teksLatin}
-                </p>
-              )}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleAudio(ayahKey, ayah.audio[qariId])}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                        isAyahPlaying
+                          ? 'bg-rose-500 text-white'
+                          : 'bg-blush-50 text-rose-700 hover:bg-rose-100'
+                      }`}
+                    >
+                      {isAyahPlaying ? (
+                        <Pause size={13} weight="fill" />
+                      ) : (
+                        <Play size={13} weight="fill" />
+                      )}
+                      <span>{isAyahPlaying ? 'Jeda' : 'Dengar'}</span>
+                    </button>
 
-              {showTranslation && (
-                <p className="mt-2 text-sm leading-relaxed text-[#6c5260]">
-                  {ayah.teksIndonesia}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleCopyAyah(
+                          ayah.nomorAyat,
+                          ayah.teksArab,
+                          ayah.teksIndonesia,
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-full bg-blush-50 px-2.5 py-1 text-xs font-medium text-[#6c5260] hover:bg-rose-100 hover:text-rose-800"
+                    >
+                      {copiedAyah === ayah.nomorAyat ? (
+                        <Check size={13} className="text-emerald-600" />
+                      ) : (
+                        <Copy size={13} />
+                      )}
+                      <span>
+                        {copiedAyah === ayah.nomorAyat ? 'Tersalin' : 'Salin'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleBookmark(ayah.nomorAyat)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        isBookmarked
+                          ? 'bg-rose-100 text-rose-800'
+                          : 'bg-blush-50 text-[#6c5260] hover:bg-rose-100 hover:text-rose-800'
+                      }`}
+                    >
+                      <BookmarkSimple
+                        size={13}
+                        weight={isBookmarked ? 'fill' : 'regular'}
+                      />
+                      <span>{isBookmarked ? 'Ditandai' : 'Tandai'}</span>
+                    </button>
+
+                    <Link
+                      to={`/tadabbur?surah=${surah.nomor}&ayah=${ayah.nomorAyat}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-blush-50 px-2.5 py-1 text-xs font-medium text-[#6c5260] hover:bg-rose-100 hover:text-rose-800"
+                    >
+                      <Notebook size={13} />
+                      <span>Tadabbur</span>
+                    </Link>
+                  </div>
+                </div>
+
+                <p
+                  className={`font-arabic mt-5 text-right text-[#2b1722] ${ARABIC_SIZE_CLASS[fontSize]}`}
+                >
+                  {ayah.teksArab}
                 </p>
-              )}
-            </article>
-          );
-        })}
-      </div>
+
+                {showLatin && (
+                  <p className="mt-4 text-sm italic text-rose-800/90">
+                    {ayah.teksLatin}
+                  </p>
+                )}
+
+                {showTranslation && (
+                  <p className="mt-2 text-sm leading-relaxed text-[#6c5260]">
+                    {ayah.teksIndonesia}
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       {/* Prev / Next Surah Navigation */}
       <div className="mt-8 flex items-center justify-between gap-4">

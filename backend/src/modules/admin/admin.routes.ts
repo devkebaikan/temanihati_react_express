@@ -1,0 +1,120 @@
+import { UserRole } from "@prisma/client";
+import { Router } from "express";
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
+import { validateBody } from "../../middlewares/validate.middleware";
+import {
+  handleCreateCourse,
+  handleCreateEvent,
+  handleCreateLesson,
+  handleCreateOfficialArticle,
+  handleCreateQuota,
+  handleDeleteCourse,
+  handleDeleteEvent,
+  handleDeleteLesson,
+  handleDeleteQuota,
+  handleGetStats,
+  handleListAllArticles,
+  handleListCourses,
+  handleListEventTickets,
+  handleListEvents,
+  handleUpdateCourse,
+  handleUpdateEvent,
+  handleUpdateTicketStatus,
+  handleListUsers,
+  handleUpdateUserRole,
+  handleAdjustStars,
+  handleListAmalanTemplates,
+  handleCreateAmalanTemplate,
+  handleDeleteAmalanTemplate,
+} from "./admin.controller";
+import {
+  adjustStarsSchema,
+  createTemplateSchema,
+  updateUserRoleSchema,
+} from "./admin-users.service";
+import { createOfficialArticleSchema } from "./admin.service";
+import {
+  adminCourseSchema,
+  adminEventSchema,
+  adminLessonSchema,
+  adminQuotaSchema,
+  adminTicketStatusSchema,
+} from "./admin-programs.service";
+
+export const adminRouter = Router();
+
+adminRouter.use(requireAuth, requireRole(UserRole.ADMIN));
+
+adminRouter.get("/stats", handleGetStats);
+adminRouter.get("/articles", handleListAllArticles);
+adminRouter.post(
+  "/articles",
+  validateBody(createOfficialArticleSchema),
+  handleCreateOfficialArticle,
+);
+
+// Courses & Lessons
+adminRouter.get("/courses", handleListCourses);
+adminRouter.post(
+  "/courses",
+  validateBody(adminCourseSchema),
+  handleCreateCourse,
+);
+adminRouter.patch(
+  "/courses/:id",
+  validateBody(adminCourseSchema.partial()),
+  handleUpdateCourse,
+);
+adminRouter.delete("/courses/:id", handleDeleteCourse);
+adminRouter.post(
+  "/courses/:courseId/lessons",
+  validateBody(adminLessonSchema),
+  handleCreateLesson,
+);
+adminRouter.delete("/courses/lessons/:lessonId", handleDeleteLesson);
+
+// Events, Quotas & Tickets
+adminRouter.get("/events", handleListEvents);
+adminRouter.post(
+  "/events",
+  validateBody(adminEventSchema),
+  handleCreateEvent,
+);
+adminRouter.patch(
+  "/events/:id",
+  validateBody(adminEventSchema.partial()),
+  handleUpdateEvent,
+);
+adminRouter.delete("/events/:id", handleDeleteEvent);
+adminRouter.post(
+  "/events/:eventId/quotas",
+  validateBody(adminQuotaSchema),
+  handleCreateQuota,
+);
+adminRouter.delete("/events/quotas/:quotaId", handleDeleteQuota);
+adminRouter.get("/events/:eventId/tickets", handleListEventTickets);
+adminRouter.patch(
+  "/tickets/:ticketId/status",
+  validateBody(adminTicketStatusSchema),
+  handleUpdateTicketStatus,
+);
+
+// Users, Stars & AmalanTemplates
+adminRouter.get("/users", handleListUsers);
+adminRouter.patch(
+  "/users/:id/role",
+  validateBody(updateUserRoleSchema),
+  handleUpdateUserRole,
+);
+adminRouter.post(
+  "/users/:id/stars",
+  validateBody(adjustStarsSchema),
+  handleAdjustStars,
+);
+adminRouter.get("/amalans", handleListAmalanTemplates);
+adminRouter.post(
+  "/amalans",
+  validateBody(createTemplateSchema),
+  handleCreateAmalanTemplate,
+);
+adminRouter.delete("/amalans/:id", handleDeleteAmalanTemplate);

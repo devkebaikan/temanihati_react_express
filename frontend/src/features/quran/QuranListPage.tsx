@@ -1,8 +1,4 @@
-import {
-  BookmarkSimple,
-  BookOpenText,
-  MagnifyingGlass,
-} from '@phosphor-icons/react';
+import { BookmarkSimple, MagnifyingGlass } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -43,14 +39,11 @@ export function QuranListPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Header & Search */}
-      <section className="rounded-4xl bg-hero-gradient border border-rose-100 p-6 shadow-card sm:p-8">
+      <section className="card bg-petal-soft">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-rose-600">
-              <BookOpenText size={15} weight="fill" />
-              <span>Mushaf Digital · Kemenag RI</span>
-            </span>
-            <h1 className="mt-1 font-display text-3xl font-semibold text-[#2b1722] sm:text-4xl">
+            <span className="section-label">Mushaf Digital · Kemenag RI</span>
+            <h1 className="font-display text-3xl font-semibold text-[#2b1722] sm:text-4xl">
               Al-Qur&apos;an Al-Karim
             </h1>
             <p className="mt-1.5 text-sm text-[#6c5260]">
@@ -62,9 +55,9 @@ export function QuranListPage() {
           {bookmark && (
             <Link
               to={`/quran/${bookmark.surahNumber}#ayat-${bookmark.ayahNumber}`}
-              className="inline-flex items-center gap-3 rounded-2xl border border-rose-200 bg-white px-4 py-3 shadow-card hover:border-rose-300 transition-colors"
+              className="inline-flex items-center gap-3 rounded-2xl border border-[#ebd9e0] bg-white px-4 py-3 shadow-sm hover:border-[#be416a]/40 transition-colors"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+              <span className="feature-icon !w-10 !h-10 !rounded-xl">
                 <BookmarkSimple size={18} weight="fill" />
               </span>
               <div className="text-left">
@@ -91,11 +84,11 @@ export function QuranListPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama surah, arti, atau nomor (misal: Al-Kahfi, 18)..."
-              className="w-full rounded-full border border-rose-200 bg-white py-2.5 pl-11 pr-4 text-sm text-[#2b1722] placeholder:text-[#6c5260]/70 focus:border-rose-500 focus:outline-none"
+              className="input-pill pl-11"
             />
           </div>
 
-          <div className="inline-flex rounded-full border border-rose-100 bg-white p-1">
+          <div className="inline-flex rounded-full border border-[#ebd9e0] bg-white p-1">
             {[
               { id: 'ALL', label: 'Semua' },
               { id: 'Mekah', label: 'Makkiyah' },
@@ -107,8 +100,8 @@ export function QuranListPage() {
                 onClick={() => setFilter(tab.id as RevelationFilter)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   filter === tab.id
-                    ? 'bg-rose-500 text-white'
-                    : 'text-[#6c5260] hover:text-rose-700'
+                    ? 'bg-[#be416a] text-white'
+                    : 'text-[#6c5260] hover:text-[#be416a]'
                 }`}
               >
                 {tab.label}

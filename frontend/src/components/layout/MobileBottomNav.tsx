@@ -27,7 +27,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigasi bawah mobile"
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-rose-100 bg-white/95 backdrop-blur-md md:hidden"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-[#ebd9e0] bg-[#faf6f4]/95 backdrop-blur-md dark:border-[#3d2431] dark:bg-[#160d12]/95 md:hidden"
     >
       <div className="grid grid-cols-5 h-16">
         {items.map((item) => {
@@ -40,8 +40,8 @@ export function MobileBottomNav() {
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
                   isActive
-                    ? 'text-rose-600'
-                    : 'text-[#6c5260] hover:text-rose-500'
+                    ? 'text-[#be416a]'
+                    : 'text-[#6c5260] hover:text-[#be416a]'
                 }`
               }
             >

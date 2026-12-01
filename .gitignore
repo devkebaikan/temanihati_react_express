@@ -30,6 +30,9 @@ Thumbs.db
 *.swp
 *.swo
 
+# Local uploaded media
+backend/uploads/
+
 # Prisma generated client & local agent skill folders
 backend/.agents/
 backend/.claude/

@@ -60,8 +60,16 @@ export default {
         petal: '#fce8f1',
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        body: ['"DM Sans"', 'system-ui', 'sans-serif'],
+        display: ['Georgia', '"Times New Roman"', 'serif'],
+        body: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
+          '"Segoe UI"',
+          'Roboto',
+          'sans-serif',
+        ],
         arabic: ['"Scheherazade New"', 'serif'],
       },
       borderRadius: {
