@@ -134,8 +134,7 @@ export function MyArticlesPage() {
               Artikel Saya
             </h1>
             <p className="mt-1 text-sm text-[#6c5260]">
-              Setiap artikel komunitas yang disetujui dan terbit meraih +10
-              Bintang.
+              Bagikan tulisan refleksi atau pengingat baikmu untuk sahabat muslimah lainnya.
             </p>
           </div>
           <button

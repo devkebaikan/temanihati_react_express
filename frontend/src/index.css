@@ -122,11 +122,6 @@
     border: 1px solid rgba(245, 180, 207, 0.4);
     color: #be416a;
   }
-  .dark .feature-icon {
-    background: linear-gradient(135deg, #3a1f2d 0%, #2f1d36 100%);
-    border-color: #522e41;
-    color: #e06088;
-  }
 
   .nav-link {
     @apply text-sm font-medium transition-colors duration-200 relative;
@@ -217,9 +212,48 @@
   animation: marquee 35s linear infinite;
 }
 
+@keyframes pohonSway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes pohonMote {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0) scale(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-7px) scale(1.25);
+  }
+}
+
+.pohon-sway {
+  animation: pohonSway 7s ease-in-out infinite;
+}
+
+.pohon-mote {
+  animation: pohonMote 3.2s ease-in-out infinite;
+}
+
+.pohon-mote-delayed {
+  animation: pohonMote 3.8s ease-in-out 1.1s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
     animation: none;
     flex-wrap: wrap;
+  }
+  .pohon-sway,
+  .pohon-mote,
+  .pohon-mote-delayed {
+    animation: none;
   }
 }

@@ -1,18 +1,10 @@
-import { AmalanCategory, StarSourceType, UserRole } from "@prisma/client";
-import crypto from "crypto";
+import { AmalanCategory, UserRole } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
 
 export const updateUserRoleSchema = z.object({
   role: z.nativeEnum(UserRole),
-});
-
-export const adjustStarsSchema = z.object({
-  amount: z.coerce
-    .number()
-    .int()
-    .refine((v) => v !== 0, "Jumlah bintang tidak boleh 0"),
 });
 
 export const createTemplateSchema = z.object({
@@ -62,18 +54,7 @@ export async function listUsersForAdmin(q?: string) {
     },
   });
 
-  const starTotals = await prisma.starLedger.groupBy({
-    by: ["userId"],
-    _sum: { amount: true },
-  });
-  const starMap = new Map(
-    starTotals.map((s) => [s.userId, s._sum.amount ?? 0]),
-  );
-
-  return users.map((u) => ({
-    ...u,
-    starBalance: starMap.get(u.id) ?? 0,
-  }));
+  return users;
 }
 
 export async function updateUserRoleForAdmin(
@@ -89,30 +70,6 @@ export async function updateUserRoleForAdmin(
     where: { id: targetUserId },
     data: { role },
     select: { id: true, email: true, role: true },
-  });
-}
-
-export async function adjustUserStarsForAdmin(
-  targetUserId: string,
-  amount: number,
-) {
-  const user = await prisma.user.findUnique({ where: { id: targetUserId } });
-  if (!user) {
-    throw new AppError("Pengguna tidak ditemukan", 404);
-  }
-
-  const referenceId = `ADMIN_ADJ_${Date.now()}_${crypto.randomBytes(3).toString("hex")}_${targetUserId}`;
-  return prisma.starLedger.create({
-    data: {
-      userId: targetUserId,
-      amount,
-      sourceType:
-        amount > 0
-          ? StarSourceType.LIGHT_JOURNEY_WEEKLY
-          : StarSourceType.REDEEM_PRODUCT,
-      referenceId,
-      monthKey: new Date().toISOString().slice(0, 7),
-    },
   });
 }
 

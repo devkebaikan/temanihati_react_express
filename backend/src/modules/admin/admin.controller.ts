@@ -23,13 +23,18 @@ import {
   updateTicketStatusForAdmin,
 } from "./admin-programs.service";
 import {
-  adjustUserStarsForAdmin,
   createAmalanTemplateForAdmin,
   deleteAmalanTemplateForAdmin,
   listAmalanTemplatesForAdmin,
   listUsersForAdmin,
   updateUserRoleForAdmin,
 } from "./admin-users.service";
+import {
+  createMoodQuoteForAdmin,
+  deleteMoodQuoteForAdmin,
+  listMoodQuotesForAdmin,
+  updateMoodQuoteForAdmin,
+} from "./admin-moods.service";
 
 export async function handleGetStats(_req: Request, res: Response) {
   const data = await getAdminStats();
@@ -141,7 +146,7 @@ export async function handleUpdateTicketStatus(req: Request, res: Response) {
   res.json({ success: true, data: { ticket } });
 }
 
-// Users, Stars & AmalanTemplates
+// Users & AmalanTemplates
 export async function handleListUsers(req: Request, res: Response) {
   const q = typeof req.query.q === "string" ? req.query.q : undefined;
   const users = await listUsersForAdmin(q);
@@ -161,14 +166,6 @@ export async function handleUpdateUserRole(
   res.json({ success: true, data: { user } });
 }
 
-export async function handleAdjustStars(req: Request, res: Response) {
-  const entry = await adjustUserStarsForAdmin(
-    String(req.params.id ?? ""),
-    req.body.amount,
-  );
-  res.status(201).json({ success: true, data: { entry } });
-}
-
 export async function handleListAmalanTemplates(_req: Request, res: Response) {
   const templates = await listAmalanTemplatesForAdmin();
   res.json({ success: true, data: { templates } });
@@ -182,4 +179,33 @@ export async function handleCreateAmalanTemplate(req: Request, res: Response) {
 export async function handleDeleteAmalanTemplate(req: Request, res: Response) {
   await deleteAmalanTemplateForAdmin(String(req.params.id ?? ""));
   res.json({ success: true, message: "Template amalan dihapus" });
+}
+
+// Mood Quotes
+export async function handleListMoodQuotes(req: Request, res: Response) {
+  const moodParam =
+    typeof req.query.mood === "string" &&
+    ["FAR", "SCATTERED", "PRESENT", "DEEPLY_PRESENT"].includes(req.query.mood)
+      ? (req.query.mood as "FAR" | "SCATTERED" | "PRESENT" | "DEEPLY_PRESENT")
+      : undefined;
+  const quotes = await listMoodQuotesForAdmin(moodParam);
+  res.json({ success: true, data: { quotes } });
+}
+
+export async function handleCreateMoodQuote(req: Request, res: Response) {
+  const quote = await createMoodQuoteForAdmin(req.body);
+  res.status(201).json({ success: true, data: { quote } });
+}
+
+export async function handleUpdateMoodQuote(req: Request, res: Response) {
+  const quote = await updateMoodQuoteForAdmin(
+    String(req.params.id ?? ""),
+    req.body,
+  );
+  res.json({ success: true, data: { quote } });
+}
+
+export async function handleDeleteMoodQuote(req: Request, res: Response) {
+  await deleteMoodQuoteForAdmin(String(req.params.id ?? ""));
+  res.json({ success: true, message: "Konten mood dihapus" });
 }

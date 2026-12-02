@@ -25,13 +25,21 @@ export interface AmalanItem {
   isExempted: boolean;
 }
 
+export interface MoodQuote {
+  id: string;
+  mood: KabarHatiMood;
+  motivationText: string;
+  hadithText: string;
+  hadithSource: string;
+}
+
 export interface DayOverview {
   date: string;
   gender: 'MALE' | 'FEMALE' | null;
   hasConfiguredAmalans: boolean;
   isHaidActive: boolean;
   kabarHati: KabarHatiMood | null;
-  starBalance: number;
+  kabarHatiQuote: MoodQuote | null;
   streak: number;
   summary: {
     completedCount: number;
@@ -110,7 +118,7 @@ export async function toggleAmalanApi(payload: {
   date: string;
   hijriDate: string;
 }) {
-  return apiFetch<ApiResponse<{ isCompleted: boolean; starAwarded: boolean }>>(
+  return apiFetch<ApiResponse<{ isCompleted: boolean }>>(
     '/light-journey/toggle',
     {
       method: 'POST',
@@ -149,10 +157,13 @@ export async function endHaidApi(date: string) {
 }
 
 export async function setKabarHatiApi(date: string, mood: KabarHatiMood) {
-  return apiFetch('/light-journey/kabar-hati', {
-    method: 'POST',
-    body: JSON.stringify({ date, mood }),
-  });
+  return apiFetch<ApiResponse<{ log: unknown; quote: MoodQuote | null }>>(
+    '/light-journey/kabar-hati',
+    {
+      method: 'POST',
+      body: JSON.stringify({ date, mood }),
+    },
+  );
 }
 
 export async function fetchMonthlyRecap(month: string): Promise<MonthlyRecap> {

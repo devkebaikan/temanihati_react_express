@@ -167,7 +167,7 @@ export function HomePage() {
                 className="inline-flex items-center gap-2 sm:gap-3 px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full mb-4 sm:mb-6 bg-white/85 backdrop-blur-xs border shadow-sm max-w-full"
                 style={{ borderColor: 'rgba(190, 65, 106, 0.18)' }}
               >
-                <span className="text-lg sm:text-xl leading-none text-[#982d50]">
+                <span className="text-lg sm:text-xl leading-none !font-serif text-[#982d50]">
                   ﷽
                 </span>
                 <span className="h-3 w-px bg-[#ebd9e0]" aria-hidden="true" />
@@ -288,7 +288,7 @@ export function HomePage() {
       {/* 2. Partner / Trust Logos Marquee */}
       <section
         aria-label="Mitra dan komunitas yang telah bergabung"
-        className="py-10 overflow-hidden bg-[#faf6f4] border-y border-[#ebd9e0]/60 dark:border-[#3d2431]"
+        className="py-10 overflow-hidden bg-[#faf6f4] border-y border-[#ebd9e0]/60"
       >
         <div className="container-xl mb-6">
           <p className="text-center text-[11px] font-semibold tracking-widest uppercase text-[#6c5260]">
@@ -359,7 +359,7 @@ export function HomePage() {
 
             <div className="lg:col-span-6 order-1 lg:order-2">
               <span className="section-label">Tentang Temani Hati</span>
-              <h2 id="about-heading" className="section-heading mb-6 text-[48px] font-semibold">
+              <h2 id="about-heading" className="section-heading mb-6 text-3xl sm:text-4xl lg:text-[3.25rem] font-semibold">
                 Menemani Setiap Langkah Menuju Muslimah yang{' '}
                 <span className="italic font-normal text-[#982d50]">
                   Berdaya
@@ -397,12 +397,12 @@ export function HomePage() {
       {/* 4. Programs Showcase */}
       <section
         aria-labelledby="programs-heading"
-        className="py-20 sm:py-24 bg-[#faf6f4] border-t border-[#ebd9e0]/60 dark:border-[#3d2431]"
+        className="py-20 sm:py-24 bg-[#faf6f4] border-t border-[#ebd9e0]/60"
       >
         <div className="container-xl">
           <header className="text-center max-w-xl mx-auto mb-14">
             <span className="section-label">Pilihan Program</span>
-            <h2 id="programs-heading" className="section-heading mb-4 text-[48px] font-semibold">
+            <h2 id="programs-heading" className="section-heading mb-4 text-3xl sm:text-4xl lg:text-[3.25rem] font-semibold">
               Pilih{' '}
               <span className="italic font-normal text-[#982d50]">
                 Perjalanan
@@ -508,12 +508,12 @@ export function HomePage() {
       {/* 5. Testimonials Marquee */}
       <section
         aria-labelledby="testimonials-heading"
-        className="py-20 sm:py-28 overflow-hidden bg-[#faf6f4] border-y border-[#ebd9e0]/60 dark:border-[#3d2431]"
+        className="py-20 sm:py-28 overflow-hidden bg-[#faf6f4] border-y border-[#ebd9e0]/60"
       >
         <div className="container-xl mb-14">
           <header className="text-center max-w-xl mx-auto">
             <span className="section-label">Suara Sahabat</span>
-            <h2 id="testimonials-heading" className="section-heading mb-4 text-[48px] font-semibold">
+            <h2 id="testimonials-heading" className="section-heading mb-4 text-3xl sm:text-4xl lg:text-[3.25rem] font-semibold">
               Ruang Cerita &amp;{' '}
               <span className="italic font-normal text-[#982d50]">
                 Ukhuwah

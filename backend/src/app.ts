@@ -12,6 +12,7 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { articlesRouter } from "./modules/articles/articles.routes";
 import { coursesRouter } from "./modules/courses/courses.routes";
+import { doaRouter } from "./modules/doa/doa.routes";
 import { eventsRouter } from "./modules/events/events.routes";
 import { lightJourneyRouter } from "./modules/light-journey/light-journey.routes";
 import { profileRouter } from "./modules/profile/profile.routes";
@@ -48,6 +49,7 @@ export function createApp() {
   app.use("/api/v1/admin", adminRouter);
   app.use("/api/v1/articles", articlesRouter);
   app.use("/api/v1/courses", coursesRouter);
+  app.use("/api/v1/doa", doaRouter);
   app.use("/api/v1/events", eventsRouter);
   app.use("/api/v1/upload", uploadRouter);
   app.use("/api/v1/light-journey", lightJourneyRouter);

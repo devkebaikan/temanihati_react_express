@@ -22,16 +22,19 @@ import {
   handleUpdateTicketStatus,
   handleListUsers,
   handleUpdateUserRole,
-  handleAdjustStars,
   handleListAmalanTemplates,
   handleCreateAmalanTemplate,
   handleDeleteAmalanTemplate,
+  handleListMoodQuotes,
+  handleCreateMoodQuote,
+  handleUpdateMoodQuote,
+  handleDeleteMoodQuote,
 } from "./admin.controller";
 import {
-  adjustStarsSchema,
   createTemplateSchema,
   updateUserRoleSchema,
 } from "./admin-users.service";
+import { moodQuoteSchema } from "./admin-moods.service";
 import { createOfficialArticleSchema } from "./admin.service";
 import {
   adminCourseSchema,
@@ -99,17 +102,12 @@ adminRouter.patch(
   handleUpdateTicketStatus,
 );
 
-// Users, Stars & AmalanTemplates
+// Users & AmalanTemplates
 adminRouter.get("/users", handleListUsers);
 adminRouter.patch(
   "/users/:id/role",
   validateBody(updateUserRoleSchema),
   handleUpdateUserRole,
-);
-adminRouter.post(
-  "/users/:id/stars",
-  validateBody(adjustStarsSchema),
-  handleAdjustStars,
 );
 adminRouter.get("/amalans", handleListAmalanTemplates);
 adminRouter.post(
@@ -118,3 +116,17 @@ adminRouter.post(
   handleCreateAmalanTemplate,
 );
 adminRouter.delete("/amalans/:id", handleDeleteAmalanTemplate);
+
+// Mood Quotes
+adminRouter.get("/mood-quotes", handleListMoodQuotes);
+adminRouter.post(
+  "/mood-quotes",
+  validateBody(moodQuoteSchema),
+  handleCreateMoodQuote,
+);
+adminRouter.patch(
+  "/mood-quotes/:id",
+  validateBody(moodQuoteSchema.partial()),
+  handleUpdateMoodQuote,
+);
+adminRouter.delete("/mood-quotes/:id", handleDeleteMoodQuote);

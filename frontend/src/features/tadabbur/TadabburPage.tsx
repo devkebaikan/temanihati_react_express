@@ -5,7 +5,6 @@ import {
   Moon,
   PencilSimple,
   Plus,
-  Star,
   Sun,
   Trash,
   X,
@@ -14,7 +13,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getLocalDateString } from '../../lib/date';
-import { useAuthStore } from '../../stores/authStore';
 import { fetchAllSurahs } from '../quran/quranApi';
 import {
   createTadabburApi,
@@ -36,7 +34,6 @@ export function TadabburPage() {
   const [nightMode, setNightMode] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [editingEntry, setEditingEntry] = useState<TadabburEntry | null>(null);
-  const [starToast, setStarToast] = useState(false);
 
   // Form states
   const [ayahRefs, setAyahRefs] = useState<AyahRef[]>([
@@ -48,7 +45,6 @@ export function TadabburPage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const queryClient = useQueryClient();
-  const { user, accessToken, setSession } = useAuthStore();
 
   const { data: surahs = [] } = useQuery({
     queryKey: ['quran', 'surahs'],
@@ -104,17 +100,7 @@ export function TadabburPage() {
       }
       return createTadabburApi(payload);
     },
-    onSuccess: (res) => {
-      if (res.data.starAwarded) {
-        setStarToast(true);
-        setTimeout(() => setStarToast(false), 4500);
-        if (user && accessToken) {
-          setSession(
-            { ...user, starBalance: (user.starBalance ?? 0) + 3 },
-            accessToken,
-          );
-        }
-      }
+    onSuccess: () => {
       setShowEditor(false);
       setEditingEntry(null);
       setSearchParams({});
@@ -195,15 +181,6 @@ export function TadabburPage() {
         nightMode ? 'bg-[#1a0f15] p-4 sm:p-6 text-[#f6ede9]' : ''
       }`}
     >
-      {starToast && (
-        <div className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-100 px-4 py-3 text-sm font-medium text-cream-900 shadow-card">
-          <Star size={18} weight="fill" className="text-cream-500" />
-          <span>
-            MasyaAllah! Tadabbur publikmu (&ge;100 karakter) meraih +3 Bintang hari ini!
-          </span>
-        </div>
-      )}
-
       {/* Header */}
       <section
         className={`card ${
@@ -220,7 +197,7 @@ export function TadabburPage() {
             </h1>
             <p className={`mt-1 text-sm ${mutedText}`}>
               Catat perenungan ayat Al-Qur&apos;an secara pribadi atau bagikan ke
-              komunitas untuk +3 Bintang/hari.
+              komunitas sebagai pengingat bersama.
             </p>
           </div>
 
@@ -383,11 +360,7 @@ export function TadabburPage() {
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium">Catatan Tadabbur</label>
               <span className={`text-xs ${mutedText}`}>
-                {content.trim().length} karakter{' '}
-                {visibility === 'PUBLIC' &&
-                  (content.trim().length >= 100
-                    ? '· Memenuhi syarat +3 Bintang'
-                    : '· Min. 100 karakter untuk +3 Bintang')}
+                {content.trim().length} karakter
               </span>
             </div>
             <textarea

@@ -46,7 +46,7 @@ export function ArticlesPage() {
             className="btn-primary text-xs px-5 py-2.5 self-start md:self-auto"
           >
             <PenNib size={16} />
-            <span>Tulis Artikel (+10 Bintang)</span>
+            <span>Tulis Artikel</span>
           </Link>
         </div>
 

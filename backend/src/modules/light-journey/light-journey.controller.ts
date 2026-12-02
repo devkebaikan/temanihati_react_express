@@ -110,8 +110,12 @@ export async function handleSetKabarHati(
   res: Response,
 ) {
   const userId = getUserId(req);
-  const log = await setKabarHati(userId, req.body.date, req.body.mood);
-  res.json({ success: true, data: { log } });
+  const { log, quote } = await setKabarHati(
+    userId,
+    req.body.date,
+    req.body.mood,
+  );
+  res.json({ success: true, data: { log, quote } });
 }
 
 export async function handleGetMonthlyRecap(

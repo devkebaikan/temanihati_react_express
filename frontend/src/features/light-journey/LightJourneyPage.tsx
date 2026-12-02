@@ -7,7 +7,6 @@ import {
   MoonStars,
   Plus,
   Sparkle,
-  Star,
   Trash,
   UsersThree,
 } from '@phosphor-icons/react';
@@ -24,7 +23,10 @@ import { useAuthStore } from '../../stores/authStore';
 import { AddAmalanModal } from './components/AddAmalanModal';
 import { GenderOnboardingModal } from './components/GenderOnboardingModal';
 import { MonthlyRecapPanel } from './components/MonthlyRecapPanel';
+import { MoodGuidanceCard } from './components/MoodGuidanceCard';
+import { PohonAmalCard } from './components/PohonAmalCard';
 import { TaakhiGroupPanel } from './components/TaakhiGroupPanel';
+import { ShalatWidget } from '../shalat/ShalatWidget';
 import {
   CATEGORY_LABELS,
   KABAR_HATI_OPTIONS,
@@ -49,7 +51,6 @@ export function LightJourneyPage() {
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [activeTab, setActiveTab] = useState<TabKey>('daily');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [starToast, setStarToast] = useState(false);
 
   const queryClient = useQueryClient();
   const { user, accessToken, setSession } = useAuthStore();
@@ -128,17 +129,7 @@ export function LightJourneyPage() {
         );
       }
     },
-    onSuccess: (res) => {
-      if (res.data.starAwarded) {
-        setStarToast(true);
-        setTimeout(() => setStarToast(false), 4000);
-        if (user && accessToken) {
-          setSession(
-            { ...user, starBalance: (user.starBalance ?? 0) + 1 },
-            accessToken,
-          );
-        }
-      }
+    onSuccess: () => {
       invalidateDay();
     },
   });
@@ -200,15 +191,6 @@ export function LightJourneyPage() {
         />
       )}
 
-      {starToast && (
-        <div className="flex items-center justify-between rounded-2xl border border-cream-300 bg-cream-100 px-4 py-3 text-sm font-medium text-cream-900 shadow-card">
-          <span className="flex items-center gap-2">
-            <Star size={18} weight="fill" className="text-cream-500" />
-            Alhamdulillah! Seluruh amalan hari ini selesai — kamu mendapat +1 Bintang!
-          </span>
-        </div>
-      )}
-
       {/* Header & Hijri Info */}
       <section className="card bg-petal-soft">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -231,10 +213,6 @@ export function LightJourneyPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2b1722] border border-[#ebd9e0] shadow-sm">
               <Flame size={15} weight="fill" className="text-[#be416a]" />
               <span>{overview.streak} Hari Streak</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#784a28] border border-[#ebd9e0] shadow-sm">
-              <Star size={15} weight="fill" className="text-[#c4824d]" />
-              <span>{overview.starBalance} Bintang</span>
             </span>
           </div>
         </div>
@@ -327,6 +305,8 @@ export function LightJourneyPage() {
       {/* Tab Content */}
       {activeTab === 'daily' && (
         <div className="space-y-6">
+          <ShalatWidget />
+
           {!overview.hasConfiguredAmalans ? (
             <div className="rounded-3xl border border-rose-100 bg-white p-8 text-center shadow-card">
               <Sparkle size={28} className="mx-auto text-rose-500" />
@@ -358,7 +338,16 @@ export function LightJourneyPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-card">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-5">
+                <PohonAmalCard
+                  completedCount={overview.summary.completedCount}
+                  totalRequired={overview.summary.totalRequired}
+                  streak={overview.streak}
+                />
+              </div>
+
+              <div className="lg:col-span-7 rounded-3xl border border-rose-100 bg-white p-6 shadow-card">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-[#2b1722]">
@@ -366,7 +355,7 @@ export function LightJourneyPage() {
                     {overview.summary.totalRequired})
                   </h2>
                   <p className="text-xs text-[#6c5260]">
-                    Selesaikan seluruh amalan wajib harian untuk meraih +1 Bintang.
+                    Centang amalan wajib harianmu untuk menjaga konsistensi ibadah.
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-rose-600">
@@ -450,6 +439,7 @@ export function LightJourneyPage() {
                 ))}
               </div>
             </div>
+            </div>
           )}
 
           {/* Kabar Hati Check-in */}
@@ -482,6 +472,11 @@ export function LightJourneyPage() {
                 );
               })}
             </div>
+
+            <MoodGuidanceCard
+              mood={overview.kabarHati}
+              quote={overview.kabarHatiQuote}
+            />
           </section>
         </div>
       )}

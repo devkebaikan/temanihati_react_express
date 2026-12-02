@@ -3,7 +3,6 @@ import {
   GraduationCap,
   MagnifyingGlass,
   PlayCircle,
-  Star,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -35,7 +34,7 @@ export function CoursesPage() {
         <p className="mt-1.5 text-sm text-[#6c5260] max-w-2xl">
           Materi belajar terstruktur untuk menemani perjalanan iman dan
           kapasitas dirimu. Materi sesi pertama dapat dibaca gratis tanpa
-          daftar, dan kelas berbayar bisa ditukar menggunakan Bintang.
+          daftar.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -57,7 +56,7 @@ export function CoursesPage() {
             {[
               { id: 'all', label: 'Semua' },
               { id: 'free', label: 'Gratis' },
-              { id: 'paid', label: 'Berbayar / Bintang' },
+              { id: 'paid', label: 'Berbayar' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -142,13 +141,6 @@ export function CoursesPage() {
                       <span>{course.totalDurationMinutes} Menit</span>
                     </span>
                   </div>
-
-                  {course.priceStars && (
-                    <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#784a28]">
-                      <Star size={14} weight="fill" className="text-[#c4824d]" />
-                      <span>Bisa ditukar {course.priceStars} Bintang</span>
-                    </p>
-                  )}
                 </div>
               </Link>
             ))}

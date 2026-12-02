@@ -27,7 +27,6 @@ export function AdminCoursesPage() {
   const [description, setDescription] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [priceIdr, setPriceIdr] = useState(0);
-  const [priceStars, setPriceStars] = useState('');
   const [isPublished, setIsPublished] = useState(true);
   const [uploading, setUploading] = useState(false);
 
@@ -51,7 +50,6 @@ export function AdminCoursesPage() {
         description: description.trim(),
         thumbnailUrl: thumbnailUrl.trim() || null,
         priceIdr: Number(priceIdr) || 0,
-        priceStars: priceStars ? Number(priceStars) : null,
         isPublished,
       };
       if (editing) {
@@ -104,7 +102,6 @@ export function AdminCoursesPage() {
     setDescription('');
     setThumbnailUrl('');
     setPriceIdr(0);
-    setPriceStars('');
     setIsPublished(true);
     setShowModal(true);
   };
@@ -115,7 +112,6 @@ export function AdminCoursesPage() {
     setDescription(c.description);
     setThumbnailUrl(c.thumbnailUrl ?? '');
     setPriceIdr(c.priceIdr);
-    setPriceStars(c.priceStars ? String(c.priceStars) : '');
     setIsPublished(c.isPublished);
     setShowModal(true);
   };
@@ -130,7 +126,7 @@ export function AdminCoursesPage() {
               Kelas &amp; Materi
             </h1>
             <p className="mt-1 text-sm text-[#6c5260]">
-              Kelola daftar kelas, harga Rupiah/Bintang, serta silabus materi.
+              Kelola daftar kelas, harga Rupiah, serta silabus materi.
             </p>
           </div>
           <button
@@ -170,9 +166,6 @@ export function AdminCoursesPage() {
                           {course.priceIdr === 0
                             ? 'Gratis'
                             : `Rp ${course.priceIdr.toLocaleString('id-ID')}`}
-                          {course.priceStars
-                            ? ` / ${course.priceStars} Bintang`
-                            : ''}
                         </span>
                       </div>
                       <h2 className="mt-1 font-display text-lg font-semibold text-[#2b1722]">
@@ -397,19 +390,6 @@ export function AdminCoursesPage() {
                     min={0}
                     value={priceIdr}
                     onChange={(e) => setPriceIdr(Number(e.target.value))}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Tukar Bintang (Opsional)
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={priceStars}
-                    onChange={(e) => setPriceStars(e.target.value)}
-                    placeholder="Misal: 15"
                     className="input-field"
                   />
                 </div>

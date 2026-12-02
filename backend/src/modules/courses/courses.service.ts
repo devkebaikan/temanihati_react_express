@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { StarSourceType } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
 import type { EnrollCourseInput } from "./courses.schema";
@@ -45,7 +44,6 @@ export async function listPublicCourses(params: {
     description: c.description,
     thumbnailUrl: c.thumbnailUrl,
     priceIdr: c.priceIdr,
-    priceStars: c.priceStars,
     lessonCount: c.lessons.length,
     totalDurationMinutes: c.lessons.reduce(
       (sum, l) => sum + l.durationMinutes,
@@ -118,7 +116,6 @@ export async function getCourseBySlug(slug: string, userId?: string) {
     description: course.description,
     thumbnailUrl: course.thumbnailUrl,
     priceIdr: course.priceIdr,
-    priceStars: course.priceStars,
     isEnrolled,
     certificate,
     lessons,
@@ -128,7 +125,7 @@ export async function getCourseBySlug(slug: string, userId?: string) {
 export async function enrollInCourse(
   userId: string,
   courseId: string,
-  input: EnrollCourseInput,
+  _input: EnrollCourseInput,
 ) {
   const course = await prisma.course.findUnique({
     where: { id: courseId },
@@ -142,58 +139,18 @@ export async function enrollInCourse(
     where: { userId_courseId: { userId, courseId } },
   });
   if (existing) {
-    return { enrollment: existing, starsDeducted: 0 };
+    return { enrollment: existing };
   }
 
   if (course.priceIdr === 0) {
     const enrollment = await prisma.enrollment.create({
       data: { userId, courseId },
     });
-    return { enrollment, starsDeducted: 0 };
-  }
-
-  if (input.paymentMethod === "STARS") {
-    if (!course.priceStars || course.priceStars <= 0) {
-      throw new AppError("Kelas ini belum mendukung penukaran dengan Bintang", 400);
-    }
-
-    const priceStars = course.priceStars;
-    const referenceId = `REDEEM_COURSE_${courseId}_${userId}`;
-
-    const enrollment = await prisma.$transaction(async (tx) => {
-      const starSummary = await tx.starLedger.aggregate({
-        where: { userId },
-        _sum: { amount: true },
-      });
-      const currentBalance = starSummary._sum.amount ?? 0;
-
-      if (currentBalance < priceStars) {
-        throw new AppError(
-          `Saldo Bintang tidak mencukupi (butuh ${priceStars}, saldo kamu ${currentBalance})`,
-          400,
-        );
-      }
-
-      await tx.starLedger.create({
-        data: {
-          userId,
-          amount: -priceStars,
-          sourceType: StarSourceType.REDEEM_COURSE,
-          referenceId,
-          monthKey: new Date().toISOString().slice(0, 7),
-        },
-      });
-
-      return tx.enrollment.create({
-        data: { userId, courseId },
-      });
-    });
-
-    return { enrollment, starsDeducted: priceStars };
+    return { enrollment };
   }
 
   throw new AppError(
-    "Kelas berbayar membutuhkan penukaran Bintang atau pembayaran",
+    "Kelas berbayar membutuhkan pembayaran melalui admin",
     400,
   );
 }

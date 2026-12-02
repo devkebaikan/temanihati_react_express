@@ -10,6 +10,7 @@ import { AdminArticlesPage } from './features/admin/AdminArticlesPage';
 import { AdminCoursesPage } from './features/admin/AdminCoursesPage';
 import { AdminDashboardPage } from './features/admin/AdminDashboardPage';
 import { AdminEventsPage } from './features/admin/AdminEventsPage';
+import { AdminMoodsPage } from './features/admin/AdminMoodsPage';
 import { AdminUsersPage } from './features/admin/AdminUsersPage';
 import { ArticleDetailPage } from './features/articles/ArticleDetailPage';
 import { ArticlesPage } from './features/articles/ArticlesPage';
@@ -71,15 +72,6 @@ export default function App() {
             <Route path="/light-journey" element={<LightJourneyPage />} />
             <Route path="/tadabbur" element={<TadabburPage />} />
             <Route path="/my-courses" element={<MyCoursesPage />} />
-            <Route
-              path="/leaderboard"
-              element={
-                <PlaceholderPage
-                  title="Klasemen Bulanan"
-                  description="Papan peringkat opt-in untuk Light Journey, Artikel, dan Tadabbur."
-                />
-              }
-            />
             <Route path="/my-articles" element={<MyArticlesPage />} />
             <Route path="/tickets" element={<TicketsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -95,6 +87,7 @@ export default function App() {
             <Route path="/temanimin/events" element={<AdminEventsPage />} />
             <Route path="/temanimin/users" element={<AdminUsersPage />} />
             <Route path="/temanimin/amalans" element={<AdminAmalansPage />} />
+            <Route path="/temanimin/moods" element={<AdminMoodsPage />} />
           </Route>
         </Route>
 

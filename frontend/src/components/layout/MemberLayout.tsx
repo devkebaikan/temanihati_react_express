@@ -1,17 +1,20 @@
 import {
   Article,
   BookOpenText,
+  CaretDown,
   Compass,
   GraduationCap,
+  HandsPraying,
+  House,
   Notebook,
+  ShieldCheck,
   SignOut,
   Sparkle,
-  Star,
   Ticket,
-  Trophy,
   User,
 } from '@phosphor-icons/react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
 import { useAuthStore } from '../../stores/authStore';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -23,9 +26,9 @@ const sidebarGroups = [
       { to: '/dashboard', label: 'Dashboard', icon: Compass, end: true },
       { to: '/light-journey', label: 'Light Journey', icon: Sparkle },
       { to: '/quran', label: 'Al-Qur\'an', icon: BookOpenText },
+      { to: '/doa', label: 'Doa & Dzikir', icon: HandsPraying },
       { to: '/tadabbur', label: 'Ruang Tadabbur', icon: Notebook },
       { to: '/my-courses', label: 'Kelas Saya', icon: GraduationCap },
-      { to: '/leaderboard', label: 'Klasemen', icon: Trophy },
     ],
   },
   {
@@ -41,6 +44,23 @@ const sidebarGroups = [
 export function MemberLayout() {
   const { user, clearSession } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -49,17 +69,23 @@ export function MemberLayout() {
       // Clear local session regardless of network error
     } finally {
       clearSession();
+      setMenuOpen(false);
       navigate('/login');
     }
   };
 
   const displayName = user?.profile?.fullName || user?.email || 'Sahabat';
-  const initial = displayName.charAt(0).toUpperCase();
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((n) => n.charAt(0).toUpperCase())
+    .join('');
 
   return (
     <div className="min-h-screen flex bg-[#faf6f4] text-[#2b1722]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-[#ebd9e0] md:bg-white/90">
+      {/* Desktop Sidebar (Fixed / Sticky) */}
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[#ebd9e0] md:bg-white/90">
         <div className="flex h-16 items-center border-b border-[#ebd9e0] px-5">
           <Link to="/" className="py-1">
             <img
@@ -138,20 +164,79 @@ export function MemberLayout() {
             Ruang Teduh Member
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#784a28] border border-[#ebd9e0] shadow-sm">
-              <Star size={14} weight="fill" className="text-[#c4824d]" />
-              <span>{user?.starBalance ?? 0} Bintang</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f6ede9] border border-[#ebd9e0] text-sm font-semibold text-[#982d50]">
-                {initial}
-              </div>
-              <span className="hidden sm:inline text-sm font-medium text-[#2b1722]">
-                {displayName}
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-haspopup="true"
+              aria-label={`Menu akun ${displayName}`}
+              className={`group inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/60 p-1 pr-3 shadow-sm backdrop-blur-md transition-all duration-200 hover:border-white/80 hover:bg-white/80 hover:shadow-md ${
+                menuOpen ? 'border-white/80 bg-white/80 shadow-md' : ''
+              }`}
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/50 bg-[#be416a] text-xs font-semibold tracking-wide text-white">
+                {initials}
               </span>
-            </div>
+              <CaretDown
+                size={14}
+                weight="bold"
+                className={`text-gray-400 transition-all duration-200 group-hover:text-gray-600 ${
+                  menuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 top-full pt-2 w-56 z-50">
+                <div className="rounded-2xl border border-[#ebd9e0] bg-white p-2 shadow-lg space-y-0.5">
+                  <div className="px-3 py-2 border-b border-[#ebd9e0]/60 mb-1">
+                    <p className="text-xs font-semibold text-[#2b1722] truncate">
+                      {user?.profile?.fullName ?? 'Member'}
+                    </p>
+                    <p className="text-[11px] text-[#6c5260] truncate">
+                      {user?.email}
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/"
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
+                  >
+                    <House size={15} className="text-[#be416a]" />
+                    <span>Beranda</span>
+                  </Link>
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
+                  >
+                    <User size={15} className="text-[#be416a]" />
+                    <span>Profil &amp; Pengaturan</span>
+                  </Link>
+
+                  {user?.role === 'ADMIN' && (
+                    <Link
+                      to="/temanimin"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#be416a] hover:bg-[#f6ede9]"
+                    >
+                      <ShieldCheck size={15} weight="fill" />
+                      <span>Admin Panel</span>
+                    </Link>
+                  )}
+
+                  <div className="pt-1 mt-1 border-t border-[#ebd9e0]/60">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#982d50] hover:bg-[#f6ede9]"
+                    >
+                      <SignOut size={15} />
+                      <span>Keluar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </header>
 

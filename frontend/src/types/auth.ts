@@ -11,7 +11,6 @@ export interface AuthUser {
   email: string;
   role: 'MEMBER' | 'ADMIN';
   isVerified: boolean;
-  starBalance?: number;
   profile: UserProfile | null;
 }
 

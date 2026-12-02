@@ -8,7 +8,6 @@ export interface CourseSummary {
   description: string;
   thumbnailUrl: string | null;
   priceIdr: number;
-  priceStars: number | null;
   lessonCount: number;
   totalDurationMinutes: number;
 }
@@ -32,7 +31,6 @@ export interface CourseDetail {
   description: string;
   thumbnailUrl: string | null;
   priceIdr: number;
-  priceStars: number | null;
   isEnrolled: boolean;
   certificate: { certificateCode: string; issuedAt: string } | null;
   lessons: CourseLessonItem[];
@@ -89,14 +87,15 @@ export async function fetchMyCourses(): Promise<MyCoursesData> {
 
 export async function enrollCourseApi(
   courseId: string,
-  paymentMethod: 'FREE' | 'STARS',
+  paymentMethod: 'FREE',
 ) {
-  return apiFetch<
-    ApiResponse<{ enrollment: unknown; starsDeducted: number }>
-  >(`/courses/${courseId}/enroll`, {
-    method: 'POST',
-    body: JSON.stringify({ paymentMethod }),
-  });
+  return apiFetch<ApiResponse<{ enrollment: unknown }>>(
+    `/courses/${courseId}/enroll`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ paymentMethod }),
+    },
+  );
 }
 
 export async function completeLessonApi(lessonId: string) {

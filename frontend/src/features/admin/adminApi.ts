@@ -66,7 +66,7 @@ export async function reviewArticleAdminApi(
     reviewerNote?: string | null;
   },
 ) {
-  return apiFetch<ApiResponse<{ article: AdminArticleItem; starAwarded: boolean }>>(
+  return apiFetch<ApiResponse<{ article: AdminArticleItem }>>(
     `/articles/admin/${articleId}/review`,
     {
       method: 'PATCH',
@@ -110,7 +110,6 @@ export interface AdminCourseItem {
   description: string;
   thumbnailUrl: string | null;
   priceIdr: number;
-  priceStars: number | null;
   isPublished: boolean;
   lessons: AdminLessonItem[];
   _count: { enrollments: number; certificates: number };
@@ -128,7 +127,6 @@ export async function createAdminCourseApi(payload: {
   description: string;
   thumbnailUrl?: string | null;
   priceIdr: number;
-  priceStars?: number | null;
   isPublished: boolean;
 }) {
   return apiFetch('/admin/courses', {
@@ -144,7 +142,6 @@ export async function updateAdminCourseApi(
     description: string;
     thumbnailUrl?: string | null;
     priceIdr: number;
-    priceStars?: number | null;
     isPublished: boolean;
   }>,
 ) {
@@ -305,7 +302,6 @@ export interface AdminUserItem {
   role: 'MEMBER' | 'ADMIN';
   isVerified: boolean;
   createdAt: string;
-  starBalance: number;
   profile: {
     fullName: string;
     username: string | null;
@@ -347,13 +343,6 @@ export async function updateAdminUserRoleApi(
   });
 }
 
-export async function adjustAdminUserStarsApi(userId: string, amount: number) {
-  return apiFetch(`/admin/users/${userId}/stars`, {
-    method: 'POST',
-    body: JSON.stringify({ amount }),
-  });
-}
-
 export async function fetchAdminAmalans(): Promise<AdminAmalanTemplate[]> {
   const res = await apiFetch<ApiResponse<{ templates: AdminAmalanTemplate[] }>>(
     '/admin/amalans',
@@ -376,4 +365,69 @@ export async function createAdminAmalanApi(payload: {
 
 export async function deleteAdminAmalanApi(id: string) {
   return apiFetch(`/admin/amalans/${id}`, { method: 'DELETE' });
+}
+
+// ==========================================
+// MOOD QUOTES
+// ==========================================
+
+export type KabarHatiMoodKey = 'FAR' | 'SCATTERED' | 'PRESENT' | 'DEEPLY_PRESENT';
+
+export interface AdminMoodQuoteItem {
+  id: string;
+  mood: KabarHatiMoodKey;
+  motivationText: string;
+  hadithText: string;
+  hadithSource: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export async function fetchAdminMoodQuotes(
+  mood?: KabarHatiMoodKey,
+): Promise<AdminMoodQuoteItem[]> {
+  const query = mood ? `?mood=${encodeURIComponent(mood)}` : '';
+  const res = await apiFetch<ApiResponse<{ quotes: AdminMoodQuoteItem[] }>>(
+    `/admin/mood-quotes${query}`,
+  );
+  return res.data.quotes;
+}
+
+export async function createAdminMoodQuoteApi(payload: {
+  mood: KabarHatiMoodKey;
+  motivationText: string;
+  hadithText: string;
+  hadithSource: string;
+  isActive: boolean;
+}) {
+  return apiFetch<ApiResponse<{ quote: AdminMoodQuoteItem }>>(
+    '/admin/mood-quotes',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function updateAdminMoodQuoteApi(
+  id: string,
+  payload: Partial<{
+    mood: KabarHatiMoodKey;
+    motivationText: string;
+    hadithText: string;
+    hadithSource: string;
+    isActive: boolean;
+  }>,
+) {
+  return apiFetch<ApiResponse<{ quote: AdminMoodQuoteItem }>>(
+    `/admin/mood-quotes/${id}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function deleteAdminMoodQuoteApi(id: string) {
+  return apiFetch(`/admin/mood-quotes/${id}`, { method: 'DELETE' });
 }

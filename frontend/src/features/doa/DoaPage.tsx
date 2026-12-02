@@ -9,8 +9,13 @@ import {
   Sparkle,
   SunHorizon,
 } from '@phosphor-icons/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getHijriDateInfo, getLocalDateString } from '../../lib/date';
 import { useAuthStore } from '../../stores/authStore';
@@ -19,15 +24,13 @@ import {
   toggleAmalanApi,
 } from '../light-journey/lightJourneyApi';
 import {
-  DOA_HARIAN,
   DZIKIR_PAGI,
   DZIKIR_PETANG,
-  type DoaCategory,
   type DzikirItem,
 } from './doaData';
+import { fetchPaginatedDoa } from './doaApi';
 
 type TabKey = 'pagi' | 'petang' | 'doa';
-type DoaCategoryFilter = 'ALL' | DoaCategory;
 
 export function DoaPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,8 +41,8 @@ export function DoaPage() {
 
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] =
-    useState<DoaCategoryFilter>('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [doaPage, setDoaPage] = useState(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [ljFeedback, setLjFeedback] = useState<string | null>(null);
 
@@ -122,20 +125,49 @@ export function DoaPage() {
     }
   };
 
-  const filteredDoa = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return DOA_HARIAN.filter((d) => {
-      const matchCat =
-        categoryFilter === 'ALL' || d.category === categoryFilter;
-      if (!matchCat) return false;
-      if (!q) return true;
-      return (
-        d.title.toLowerCase().includes(q) ||
-        d.translation.toLowerCase().includes(q) ||
-        d.source.toLowerCase().includes(q)
-      );
-    });
-  }, [search, categoryFilter]);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const DOA_PER_PAGE = 12;
+
+  const {
+    data: doaResponse,
+    isLoading: loadingDoa,
+    isFetching: fetchingDoa,
+    isError: errorDoa,
+    refetch: refetchDoa,
+  } = useQuery({
+    queryKey: ['doa', 'paginated', doaPage, DOA_PER_PAGE, debouncedSearch, categoryFilter],
+    queryFn: () =>
+      fetchPaginatedDoa({
+        page: doaPage,
+        limit: DOA_PER_PAGE,
+        q: debouncedSearch,
+        grup: categoryFilter,
+      }),
+    placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 10,
+    enabled: activeTab === 'doa',
+  });
+
+  const doaGroups = doaResponse?.groups ?? [];
+  const paginatedDoa = doaResponse?.items ?? [];
+  const doaTotal = doaResponse?.meta.total ?? 0;
+  const totalAllDoa = doaResponse?.totalAll ?? 0;
+  const totalDoaPages = doaResponse?.meta.totalPages ?? 1;
+  const safeDoaPage = doaResponse?.meta.page ?? 1;
+
+  const goToDoaPage = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(totalDoaPages, nextPage));
+    setDoaPage(clamped);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const dzikirList = activeTab === 'pagi' ? DZIKIR_PAGI : DZIKIR_PETANG;
   const completedDzikirCount = dzikirList.filter(
@@ -355,87 +387,207 @@ export function DoaPage() {
               <input
                 type="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setDoaPage(1);
+                }}
                 placeholder="Cari doa atau artinya..."
                 className="input-pill pl-11"
               />
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  'ALL',
-                  'Doa Sehari-hari',
-                  "Doa Al-Qur'an",
-                  'Doa Ketenangan & Perlindungan',
-                ] as DoaCategoryFilter[]
-              ).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    categoryFilter === cat
-                      ? 'border-[#be416a] bg-[#be416a] text-white'
-                      : 'border-[#ebd9e0] bg-white text-[#6c5260] hover:border-[#be416a]/40'
-                  }`}
-                >
-                  {cat === 'ALL' ? 'Semua' : cat}
-                </button>
-              ))}
+            <div className="sm:w-72">
+              <select
+                aria-label="Filter kategori doa"
+                value={categoryFilter}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setDoaPage(1);
+                }}
+                className="input-pill w-full"
+              >
+                <option value="ALL">
+                  Semua Kategori{totalAllDoa > 0 ? ` (${totalAllDoa} Doa)` : ''}
+                </option>
+                {doaGroups.map((group) => (
+                  <option key={group} value={group}>
+                    {group}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {filteredDoa.map((doa) => (
-              <article key={doa.id} className="card flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="tag text-[11px]">{doa.category}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void handleCopy(
-                          doa.id,
-                          doa.title,
-                          doa.arabic,
-                          doa.latin,
-                          doa.translation,
-                          doa.source,
-                        )
-                      }
-                      className="inline-flex items-center gap-1 rounded-full bg-[#f6ede9] px-2.5 py-1 text-xs font-medium text-[#6c5260] hover:text-[#be416a]"
+          {loadingDoa ? (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-52 animate-pulse rounded-3xl border border-[#ebd9e0] bg-white"
+                />
+              ))}
+            </div>
+          ) : errorDoa ? (
+            <div className="card text-center space-y-3">
+              <p className="text-sm text-[#6c5260]">
+                Gagal memuat kumpulan doa dari EQuran.id. Periksa koneksi
+                internetmu lalu coba lagi.
+              </p>
+              <button
+                type="button"
+                onClick={() => void refetchDoa()}
+                className="btn-outline text-xs px-5 py-2"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          ) : paginatedDoa.length === 0 ? (
+            <div className="card text-center text-sm text-[#6c5260]">
+              Tidak ada doa yang cocok dengan pencarianmu.
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6c5260]">
+                <span>
+                  Menampilkan{' '}
+                  <strong className="text-[#2b1722]">
+                    {(safeDoaPage - 1) * DOA_PER_PAGE + 1}–
+                    {Math.min(safeDoaPage * DOA_PER_PAGE, doaTotal)}
+                  </strong>{' '}
+                  dari <strong className="text-[#2b1722]">{doaTotal}</strong>{' '}
+                  doa {fetchingDoa ? '· Memuat...' : ''}
+                </span>
+                <span>
+                  Halaman {safeDoaPage} / {totalDoaPages}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {paginatedDoa.map((doa) => {
+                  const doaKey = `equran-doa-${doa.id}`;
+                  return (
+                    <article
+                      key={doa.id}
+                      className="card flex flex-col justify-between"
                     >
-                      {copiedId === doa.id ? (
-                        <Check size={13} className="text-emerald-600" />
-                      ) : (
-                        <Copy size={13} />
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="tag text-[11px]">{doa.grup}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopy(
+                                doaKey,
+                                doa.nama,
+                                doa.ar,
+                                doa.tr,
+                                doa.idn,
+                                doa.tentang || doa.grup,
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-full bg-[#f6ede9] px-2.5 py-1 text-xs font-medium text-[#6c5260] hover:text-[#be416a] shrink-0"
+                          >
+                            {copiedId === doaKey ? (
+                              <Check size={13} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={13} />
+                            )}
+                            <span>{copiedId === doaKey ? 'Tersalin' : 'Salin'}</span>
+                          </button>
+                        </div>
+
+                        <h2 className="mt-3 font-display text-lg font-semibold text-[#2b1722]">
+                          {doa.nama}
+                        </h2>
+
+                        <p
+                          dir="rtl"
+                          className="font-arabic mt-4 text-right text-2xl leading-[2.2] text-[#2b1722]"
+                        >
+                          {doa.ar}
+                        </p>
+                        <p className="mt-3 text-sm italic text-[#982d50]">
+                          {doa.tr}
+                        </p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#6c5260]">
+                          {doa.idn}
+                        </p>
+                      </div>
+
+                      {doa.tentang && (
+                        <p className="mt-4 pt-3 border-t border-[#ebd9e0]/60 text-xs leading-relaxed text-[#6c5260] whitespace-pre-line">
+                          {doa.tentang}
+                        </p>
                       )}
-                      <span>{copiedId === doa.id ? 'Tersalin' : 'Salin'}</span>
-                    </button>
-                  </div>
+                    </article>
+                  );
+                })}
+              </div>
 
-                  <h2 className="mt-3 font-display text-lg font-semibold text-[#2b1722]">
-                    {doa.title}
-                  </h2>
+              {totalDoaPages > 1 && (
+                <nav
+                  aria-label="Navigasi halaman kumpulan doa"
+                  className="flex flex-wrap items-center justify-center gap-2 pt-2"
+                >
+                  <button
+                    type="button"
+                    disabled={safeDoaPage <= 1}
+                    onClick={() => goToDoaPage(safeDoaPage - 1)}
+                    className="btn-outline text-xs px-4 py-2 disabled:opacity-40"
+                  >
+                    Sebelumnya
+                  </button>
 
-                  <p className="font-arabic mt-4 text-right text-2xl leading-[2.2] text-[#2b1722]">
-                    {doa.arabic}
-                  </p>
-                  <p className="mt-3 text-sm italic text-[#982d50]">
-                    {doa.latin}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#6c5260]">
-                    {doa.translation}
-                  </p>
-                </div>
+                  {Array.from({ length: totalDoaPages }, (_, i) => i + 1)
+                    .filter(
+                      (p) =>
+                        p === 1 ||
+                        p === totalDoaPages ||
+                        Math.abs(p - safeDoaPage) <= 1,
+                    )
+                    .reduce<Array<number | 'ellipsis'>>((acc, p, idx, arr) => {
+                      if (idx > 0 && p - (arr[idx - 1] ?? 0) > 1) {
+                        acc.push('ellipsis');
+                      }
+                      acc.push(p);
+                      return acc;
+                    }, [])
+                    .map((item, idx) =>
+                      item === 'ellipsis' ? (
+                        <span
+                          key={`e-${idx}`}
+                          className="px-1.5 text-xs text-[#6c5260]"
+                        >
+                          …
+                        </span>
+                      ) : (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => goToDoaPage(item)}
+                          className={`h-9 min-w-[2.25rem] rounded-full px-3 text-xs font-semibold transition-colors ${
+                            item === safeDoaPage
+                              ? 'bg-[#be416a] text-white shadow-sm'
+                              : 'border border-[#ebd9e0] bg-white text-[#6c5260] hover:border-[#be416a] hover:text-[#be416a]'
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      ),
+                    )}
 
-                <p className="mt-4 pt-3 border-t border-[#ebd9e0]/60 text-xs font-medium text-[#6c5260]">
-                  Sumber: {doa.source}
-                </p>
-              </article>
-            ))}
-          </div>
+                  <button
+                    type="button"
+                    disabled={safeDoaPage >= totalDoaPages}
+                    onClick={() => goToDoaPage(safeDoaPage + 1)}
+                    className="btn-outline text-xs px-4 py-2 disabled:opacity-40"
+                  >
+                    Berikutnya
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
         </div>
       )}
     </div>

@@ -55,7 +55,7 @@ export async function fetchPublicTadabbur(): Promise<TadabburEntry[]> {
 }
 
 export async function createTadabburApi(payload: SaveTadabburPayload) {
-  return apiFetch<ApiResponse<{ entry: TadabburEntry; starAwarded: boolean }>>(
+  return apiFetch<ApiResponse<{ entry: TadabburEntry }>>(
     '/tadabbur',
     {
       method: 'POST',
@@ -68,7 +68,7 @@ export async function updateTadabburApi(
   id: string,
   payload: Partial<SaveTadabburPayload>,
 ) {
-  return apiFetch<ApiResponse<{ entry: TadabburEntry; starAwarded: boolean }>>(
+  return apiFetch<ApiResponse<{ entry: TadabburEntry }>>(
     `/tadabbur/${id}`,
     {
       method: 'PATCH',

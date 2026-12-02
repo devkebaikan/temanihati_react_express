@@ -68,7 +68,7 @@ export function TentangPage() {
           <span className="section-label">Tentang Kami</span>
           <h1
             id="about-page-heading"
-            className="section-heading mt-2 mb-6 text-[48px]"
+            className="section-heading mt-2 mb-6 text-3xl sm:text-4xl lg:text-[3.25rem]"
           >
             Setiap Muslimah Berhak
             <br />
@@ -139,7 +139,7 @@ export function TentangPage() {
                     className="object-cover w-full h-full"
                   />
                 </div>
-                <h3 className="font-display font-semibold text-lg text-[#2b1722]">
+                <h3 className="font-display font-semibold text-base md:text-lg text-[#2b1722]">
                   {name}
                 </h3>
                 <p className="text-xs mt-1 text-[#6c5260]">{role}</p>

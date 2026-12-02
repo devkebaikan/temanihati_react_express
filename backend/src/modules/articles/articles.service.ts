@@ -1,4 +1,4 @@
-import { ArticleStatus, StarSourceType } from "@prisma/client";
+import { ArticleStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
 import type {
@@ -221,25 +221,5 @@ export async function reviewArticle(
     },
   });
 
-  let starAwarded = false;
-  if (input.decision === ArticleStatus.PUBLISHED) {
-    const referenceId = `ARTICLE_PUB_${articleId}`;
-    const existingStar = await prisma.starLedger.findUnique({
-      where: { referenceId },
-    });
-    if (!existingStar) {
-      await prisma.starLedger.create({
-        data: {
-          userId: existing.authorId,
-          amount: 10,
-          sourceType: StarSourceType.ARTICLE_PUBLISHED,
-          referenceId,
-          monthKey: now.toISOString().slice(0, 7),
-        },
-      });
-      starAwarded = true;
-    }
-  }
-
-  return { article: updated, starAwarded };
+  return { article: updated };
 }

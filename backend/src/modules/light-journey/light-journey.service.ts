@@ -3,7 +3,6 @@ import {
   AmalanCategory,
   Gender,
   KabarHatiMood,
-  StarSourceType,
 } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
@@ -102,7 +101,7 @@ export async function applyDefaultAmalans(userId: string) {
 export async function getDayOverview(userId: string, dateStr: string) {
   const date = parseDateOnly(dateStr);
 
-  const [profile, amalans, logs, isHaidActive, kabarHati, starSummary] =
+  const [profile, amalans, logs, isHaidActive, kabarHati] =
     await Promise.all([
       prisma.profile.findUnique({
         where: { userId },
@@ -118,10 +117,6 @@ export async function getDayOverview(userId: string, dateStr: string) {
       isDateInHaid(userId, date),
       prisma.kabarHatiLog.findUnique({
         where: { userId_dateGregorian: { userId, dateGregorian: date } },
-      }),
-      prisma.starLedger.aggregate({
-        where: { userId },
-        _sum: { amount: true },
       }),
     ]);
 
@@ -147,17 +142,38 @@ export async function getDayOverview(userId: string, dateStr: string) {
   const requiredItems = items.filter((i) => !i.isExempted);
   const completedRequired = requiredItems.filter((i) => i.isCompleted).length;
 
-  // Calculate simple consecutive daily streak up to dateStr
-  const recentStarDays = await prisma.starLedger.findMany({
-    where: { userId, sourceType: StarSourceType.LIGHT_JOURNEY_DAILY },
-    orderBy: { createdAt: "desc" },
-    take: 60,
-    select: { referenceId: true },
+  // Calculate consecutive daily streak up to dateStr from dailyAmalanLog
+  const windowStart = new Date(date);
+  windowStart.setUTCDate(windowStart.getUTCDate() - 59);
+  const recentLogs = await prisma.dailyAmalanLog.findMany({
+    where: {
+      userId,
+      isCompleted: true,
+      dateGregorian: { gte: windowStart, lte: date },
+    },
+    select: { dateGregorian: true, userAmalanId: true },
   });
 
-  const completedDateStrings = new Set(
-    recentStarDays.map((s) => s.referenceId.split("_")[2] ?? ""),
-  );
+  const completedByDate = new Map<string, Set<string>>();
+  for (const log of recentLogs) {
+    const key = toDateStr(log.dateGregorian);
+    const set = completedByDate.get(key) ?? new Set<string>();
+    set.add(log.userAmalanId);
+    completedByDate.set(key, set);
+  }
+
+  const activeIds = amalans.map((a) => a.id);
+  const completedDateStrings = new Set<string>();
+  if (activeIds.length > 0) {
+    for (const [key, set] of completedByDate.entries()) {
+      if (activeIds.every((id) => set.has(id))) {
+        completedDateStrings.add(key);
+      }
+    }
+  }
+  if (requiredItems.length > 0 && completedRequired >= requiredItems.length) {
+    completedDateStrings.add(dateStr);
+  }
 
   let streak = 0;
   const cursor = new Date(date);
@@ -174,13 +190,17 @@ export async function getDayOverview(userId: string, dateStr: string) {
     }
   }
 
+  const kabarHatiQuote = kabarHati?.mood
+    ? await getQuoteForMood(kabarHati.mood, dateStr)
+    : null;
+
   return {
     date: dateStr,
     gender: profile?.gender ?? null,
     hasConfiguredAmalans: amalans.length > 0,
     isHaidActive,
     kabarHati: kabarHati?.mood ?? null,
-    starBalance: starSummary._sum.amount ?? 0,
+    kabarHatiQuote,
     streak,
     summary: {
       completedCount: completedRequired,
@@ -240,52 +260,7 @@ export async function toggleAmalanLog(
     },
   });
 
-  // Check if all required amalans for this day are completed -> award +1 star idempotently
-  let starAwarded = false;
-  if (nextCompleted) {
-    const [amalans, logs, isHaidActive] = await Promise.all([
-      prisma.userAmalan.findMany({ where: { userId, isActive: true } }),
-      prisma.dailyAmalanLog.findMany({
-        where: { userId, dateGregorian: date, isCompleted: true },
-      }),
-      isDateInHaid(userId, date),
-    ]);
-
-    const completedSet = new Set(logs.map((l) => l.userAmalanId));
-    const requiredAmalans = amalans.filter(
-      (a) =>
-        !(
-          isHaidActive &&
-          (a.category === AmalanCategory.SHALAT ||
-            a.category === AmalanCategory.PUASA)
-        ),
-    );
-
-    const allDone =
-      requiredAmalans.length > 0 &&
-      requiredAmalans.every((a) => completedSet.has(a.id));
-
-    if (allDone) {
-      const referenceId = `LJ_DAILY_${dateStr}_${userId}`;
-      const existingStar = await prisma.starLedger.findUnique({
-        where: { referenceId },
-      });
-      if (!existingStar) {
-        await prisma.starLedger.create({
-          data: {
-            userId,
-            amount: 1,
-            sourceType: StarSourceType.LIGHT_JOURNEY_DAILY,
-            referenceId,
-            monthKey: dateStr.slice(0, 7),
-          },
-        });
-        starAwarded = true;
-      }
-    }
-  }
-
-  return { isCompleted: nextCompleted, starAwarded };
+  return { isCompleted: nextCompleted };
 }
 
 export async function createCustomAmalan(
@@ -349,17 +324,42 @@ export async function endHaidMode(userId: string, dateStr: string) {
   });
 }
 
+async function getQuoteForMood(mood: KabarHatiMood, dateStr: string) {
+  const quotes = await prisma.moodQuote.findMany({
+    where: { mood, isActive: true },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      mood: true,
+      motivationText: true,
+      hadithText: true,
+      hadithSource: true,
+    },
+  });
+
+  if (quotes.length === 0) return null;
+  // Deterministic daily pick so it stays consistent on that day
+  const seed = dateStr
+    .split("")
+    .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return quotes[seed % quotes.length] ?? quotes[0];
+}
+
 export async function setKabarHati(
   userId: string,
   dateStr: string,
   mood: KabarHatiMood,
 ) {
   const date = parseDateOnly(dateStr);
-  return prisma.kabarHatiLog.upsert({
-    where: { userId_dateGregorian: { userId, dateGregorian: date } },
-    create: { userId, dateGregorian: date, mood },
-    update: { mood },
-  });
+  const [log, quote] = await Promise.all([
+    prisma.kabarHatiLog.upsert({
+      where: { userId_dateGregorian: { userId, dateGregorian: date } },
+      create: { userId, dateGregorian: date, mood },
+      update: { mood },
+    }),
+    getQuoteForMood(mood, dateStr),
+  ]);
+  return { log, quote };
 }
 
 export async function getMonthlyRecap(userId: string, monthStr: string) {

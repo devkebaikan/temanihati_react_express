@@ -58,7 +58,7 @@ export function AdminArticlesPage() {
       setReviewerNote('');
       setFeedback(
         res.data.article.status === 'PUBLISHED'
-          ? `Artikel diterbitkan! ${res.data.starAwarded ? '(+10 Bintang diberikan ke penulis)' : ''}`
+          ? 'Artikel berhasil diterbitkan!'
           : 'Permintaan revisi dikirim ke penulis.',
       );
       void queryClient.invalidateQueries({ queryKey: ['admin'] });
@@ -108,8 +108,7 @@ export function AdminArticlesPage() {
               Moderasi Artikel &amp; Konten Official
             </h1>
             <p className="mt-1 text-sm text-[#6c5260]">
-              Tinjau tulisan member (menyetujui otomatis memberi +10 Bintang)
-              atau terbitkan artikel Official Temani Hati.
+              Tinjau tulisan member atau terbitkan artikel Official Temani Hati.
             </p>
           </div>
           <button
@@ -279,7 +278,7 @@ export function AdminArticlesPage() {
                 className="btn-primary text-xs px-5 py-2"
               >
                 <CheckCircle size={15} weight="fill" />
-                <span>Setujui &amp; Terbitkan (+10 Bintang)</span>
+                <span>Setujui &amp; Terbitkan</span>
               </button>
             </div>
           </div>

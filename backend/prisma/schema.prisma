@@ -305,6 +305,20 @@ model KabarHatiLog {
   @@map("kabar_hati_logs")
 }
 
+model MoodQuote {
+  id             String        @id @default(uuid()) @db.Uuid
+  mood           KabarHatiMood
+  motivationText String        @map("motivation_text") @db.Text
+  hadithText     String        @map("hadith_text") @db.Text
+  hadithSource   String        @map("hadith_source")
+  isActive       Boolean       @default(true) @map("is_active")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([mood, isActive])
+  @@map("mood_quotes")
+}
+
 model TaakhiGroup {
   id         String   @id @default(uuid()) @db.Uuid
   name       String

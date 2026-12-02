@@ -118,7 +118,7 @@ export function KomunitasPage() {
           <span className="section-label">Program &amp; Komunitas</span>
           <h1
             id="community-heading"
-            className="section-heading mt-2 mb-6 text-[48px]"
+            className="section-heading mt-2 mb-6 text-3xl sm:text-4xl lg:text-[3.25rem]"
           >
             Pilih Jalanmu,
             <br />

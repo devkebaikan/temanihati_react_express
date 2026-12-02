@@ -1,8 +1,14 @@
 import {
+  Article,
+  BookBookmark,
+  BookOpenText,
+  CalendarBlank,
   CaretDown,
   Compass,
   EnvelopeSimple,
   GraduationCap,
+  House,
+  Info,
   InstagramLogo,
   List,
   ShieldCheck,
@@ -20,12 +26,13 @@ import { useAuthStore } from '../../stores/authStore';
 import { MobileBottomNav } from './MobileBottomNav';
 
 const navLinks = [
-  { to: '/', label: 'Beranda', end: true },
-  { to: '/quran', label: 'Al-Qur\'an' },
-  { to: '/light-journey', label: 'Light Journey' },
-  { to: '/courses', label: 'Kelas' },
-  { to: '/events', label: 'Kegiatan' },
-  { to: '/articles', label: 'Jurnal' },
+  { to: '/', label: 'Beranda', icon: House, end: true },
+  { to: '/quran', label: 'Al-Qur\'an', icon: BookOpenText },
+  { to: '/doa', label: 'Doa & Dzikir', icon: BookBookmark },
+  { to: '/light-journey', label: 'Light Journey', icon: Sparkle },
+  { to: '/courses', label: 'Kelas', icon: GraduationCap },
+  { to: '/events', label: 'Kegiatan', icon: CalendarBlank },
+  { to: '/articles', label: 'Jurnal', icon: Article },
 ];
 
 const tentangDropdownLinks = [
@@ -33,13 +40,24 @@ const tentangDropdownLinks = [
   { to: '/komunitas', label: 'Komunitas', desc: 'Ruang ukhuwah, Mood Circle, & program' },
 ];
 
+const accountMenuLinks = [
+  { to: '/dashboard', label: 'Dashboard', icon: Compass },
+  { to: '/light-journey', label: 'Light Journey', icon: Sparkle },
+  { to: '/my-courses', label: 'Kelas Saya', icon: GraduationCap },
+  { to: '/tickets', label: 'Tiket Event', icon: Ticket },
+  { to: '/profile', label: 'Profil & Pengaturan', icon: User },
+];
+
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [tentangOpen, setTentangOpen] = useState(false);
+  const [mobileTentangOpen, setMobileTentangOpen] = useState(false);
   const [dashOpen, setDashOpen] = useState(false);
 
   const tentangRef = useRef<HTMLDivElement | null>(null);
   const dashRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
 
   const { user, clearSession } = useAuthStore();
   const location = useLocation();
@@ -52,7 +70,8 @@ export function PublicLayout() {
     setTentangOpen(false);
     setDashOpen(false);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+    setMobileTentangOpen(isTentangActive);
+  }, [location.pathname, isTentangActive]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -64,9 +83,38 @@ export function PublicLayout() {
         setDashOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setTentangOpen(false);
+        setDashOpen(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          menuButtonRef.current?.focus();
+        }
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      document.body.style.overflow = '';
+      return;
+    }
+    document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => {
+      drawerCloseRef.current?.focus();
+    }, 50);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   const handleLogout = async () => {
     try {
@@ -76,36 +124,45 @@ export function PublicLayout() {
     } finally {
       clearSession();
       setDashOpen(false);
+      setMobileMenuOpen(false);
       navigate('/login');
     }
   };
 
   const displayName = user?.profile?.fullName || 'Dashboard';
+  const userInitials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name.charAt(0).toUpperCase())
+    .join('');
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf6f4] text-[#2b1722]">
       <header
         className="sticky top-0 z-40 w-full border-b"
         style={{
-          background: 'rgba(250, 246, 244, 0.88)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderColor: 'rgba(235, 217, 224, 0.6)',
+          background: 'rgba(250, 246, 244, 0.9)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderColor: 'rgba(235, 217, 224, 0.7)',
         }}
       >
         <div className="container-xl">
-          <div className="flex h-16 sm:h-18 items-center justify-between">
-            <Link to="/" className="py-2 flex items-center gap-2.5">
+          <div className="flex h-16 lg:h-[72px] items-center justify-between gap-4">
+            <Link to="/" className="py-1.5 flex items-center gap-2.5 shrink-0">
               <img
                 src="/image/th2.png"
                 alt="Temani Hati"
-                className="h-9 sm:h-10 w-auto object-contain"
+                width={120}
+                height={40}
+                className="h-9 lg:h-10 w-auto object-contain"
               />
             </Link>
 
             <nav
               aria-label="Navigasi utama"
-              className="hidden md:flex items-center gap-7"
+              className="hidden lg:flex items-center gap-6 xl:gap-7"
             >
               {navLinks.map((link) => (
                 <NavLink
@@ -113,7 +170,7 @@ export function PublicLayout() {
                   to={link.to}
                   end={link.end}
                   className={({ isActive }) =>
-                    `nav-link ${isActive ? 'active' : ''}`
+                    `nav-link whitespace-nowrap ${isActive ? 'active' : ''}`
                   }
                 >
                   {link.label}
@@ -132,7 +189,7 @@ export function PublicLayout() {
                   onClick={() => setTentangOpen((prev) => !prev)}
                   aria-expanded={tentangOpen}
                   aria-haspopup="true"
-                  className={`nav-link inline-flex items-center gap-1 py-1 ${
+                  className={`nav-link inline-flex items-center gap-1 py-1 whitespace-nowrap ${
                     isTentangActive ? 'active' : ''
                   }`}
                 >
@@ -140,40 +197,46 @@ export function PublicLayout() {
                   <CaretDown
                     size={13}
                     weight="bold"
+                    aria-hidden="true"
                     className={`transition-transform duration-200 ${
                       tentangOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
-                {tentangOpen && (
-                  <div className="absolute left-0 top-full pt-2 w-64 z-50">
-                    <div className="rounded-2xl border border-[#ebd9e0] bg-white p-2 shadow-lg">
-                      {tentangDropdownLinks.map((item) => (
-                        <NavLink
-                          key={item.to}
-                          to={item.to}
-                          className={({ isActive }) =>
-                            `block rounded-xl px-3.5 py-2.5 transition-colors ${
-                              isActive
-                                ? 'bg-[#f6ede9] text-[#be416a]'
-                                : 'text-[#2b1722] hover:bg-[#faf6f4]'
-                            }`
-                          }
-                        >
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-[#6c5260] mt-0.5">
-                            {item.desc}
-                          </p>
-                        </NavLink>
-                      ))}
-                    </div>
+                <div
+                  className={`absolute left-0 top-full pt-2.5 w-64 z-50 transition-all duration-200 ease-out motion-reduce:transition-none ${
+                    tentangOpen
+                      ? 'opacity-100 translate-y-0 pointer-events-auto'
+                      : 'opacity-0 -translate-y-1 pointer-events-none'
+                  }`}
+                >
+                  <div className="rounded-2xl border border-[#ebd9e0] bg-white p-2 shadow-lg">
+                    {tentangDropdownLinks.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        tabIndex={tentangOpen ? 0 : -1}
+                        className={({ isActive }) =>
+                          `block rounded-xl px-3.5 py-2.5 transition-colors ${
+                            isActive
+                              ? 'bg-[#f6ede9] text-[#be416a]'
+                              : 'text-[#2b1722] hover:bg-[#faf6f4]'
+                          }`
+                        }
+                      >
+                        <p className="text-sm font-semibold">{item.label}</p>
+                        <p className="text-xs text-[#6c5260] mt-0.5">
+                          {item.desc}
+                        </p>
+                      </NavLink>
+                    ))}
                   </div>
-                )}
+                </div>
               </div>
             </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               {user ? (
                 <div ref={dashRef} className="relative">
                   <button
@@ -181,90 +244,81 @@ export function PublicLayout() {
                     onClick={() => setDashOpen((prev) => !prev)}
                     aria-expanded={dashOpen}
                     aria-haspopup="true"
-                    className="btn-primary text-xs px-4 py-2"
+                    aria-label={`Menu akun ${displayName}`}
+                    className={`group hidden lg:inline-flex items-center gap-2 rounded-full border border-[#ebd9e0] bg-white p-1 pr-3 transition-colors duration-200 hover:border-[#be416a]/40 hover:bg-[#f6ede9]/50 ${
+                      dashOpen ? 'border-[#be416a]/50 bg-[#f6ede9]/60' : ''
+                    }`}
                   >
-                    <Sparkle size={14} weight="fill" />
-                    <span className="max-w-[100px] truncate">{displayName}</span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#be416a] text-xs font-semibold tracking-wide text-white">
+                      {userInitials}
+                    </span>
+
                     <CaretDown
-                      size={12}
+                      size={14}
                       weight="bold"
-                      className={`transition-transform duration-200 ${
-                        dashOpen ? 'rotate-180' : ''
+                      aria-hidden="true"
+                      className={`text-[#6c5260] transition-transform duration-200 group-hover:text-[#be416a] ${
+                        dashOpen ? 'rotate-180 text-[#be416a]' : ''
                       }`}
                     />
                   </button>
 
-                  {dashOpen && (
-                    <div className="absolute right-0 top-full pt-2 w-56 z-50">
-                      <div className="rounded-2xl border border-[#ebd9e0] bg-white p-2 shadow-lg space-y-0.5">
-                        <div className="px-3 py-2 border-b border-[#ebd9e0]/60 mb-1">
-                          <p className="text-xs font-semibold text-[#2b1722] truncate">
-                            {user.profile?.fullName ?? 'Member'}
-                          </p>
-                          <p className="text-[11px] text-[#6c5260] truncate">
-                            {user.email}
-                          </p>
-                        </div>
+                  <div
+                    className={`absolute right-0 top-full pt-2.5 w-56 z-50 transition-all duration-200 ease-out motion-reduce:transition-none ${
+                      dashOpen
+                        ? 'opacity-100 translate-y-0 pointer-events-auto'
+                        : 'opacity-0 -translate-y-1 pointer-events-none'
+                    }`}
+                  >
+                    <div className="rounded-2xl border border-[#ebd9e0] bg-white p-2 shadow-lg space-y-0.5">
+                      <div className="px-3 py-2 border-b border-[#ebd9e0]/60 mb-1">
+                        <p className="text-xs font-semibold text-[#2b1722] truncate">
+                          {user.profile?.fullName ?? 'Member'}
+                        </p>
+                        <p className="text-[11px] text-[#6c5260] truncate">
+                          {user.email}
+                        </p>
+                      </div>
 
-                        <Link
-                          to="/dashboard"
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
-                        >
-                          <Compass size={15} className="text-[#be416a]" />
-                          <span>Dashboard</span>
-                        </Link>
-                        <Link
-                          to="/light-journey"
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
-                        >
-                          <Sparkle size={15} className="text-[#be416a]" />
-                          <span>Light Journey</span>
-                        </Link>
-                        <Link
-                          to="/my-courses"
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
-                        >
-                          <GraduationCap size={15} className="text-[#be416a]" />
-                          <span>Kelas Saya</span>
-                        </Link>
-                        <Link
-                          to="/tickets"
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
-                        >
-                          <Ticket size={15} className="text-[#be416a]" />
-                          <span>Tiket Event</span>
-                        </Link>
-                        <Link
-                          to="/profile"
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9]"
-                        >
-                          <User size={15} className="text-[#be416a]" />
-                          <span>Profil &amp; Pengaturan</span>
-                        </Link>
-
-                        {user.role === 'ADMIN' && (
+                      {accountMenuLinks.map((item) => {
+                        const Icon = item.icon;
+                        return (
                           <Link
-                            to="/temanimin"
-                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#be416a] hover:bg-[#f6ede9]"
+                            key={item.to}
+                            to={item.to}
+                            tabIndex={dashOpen ? 0 : -1}
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#2b1722] hover:bg-[#f6ede9] transition-colors"
                           >
-                            <ShieldCheck size={15} weight="fill" />
-                            <span>Admin Panel</span>
+                            <Icon size={15} className="text-[#be416a]" aria-hidden="true" />
+                            <span>{item.label}</span>
                           </Link>
-                        )}
+                        );
+                      })}
 
-                        <div className="pt-1 mt-1 border-t border-[#ebd9e0]/60">
-                          <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#982d50] hover:bg-[#f6ede9]"
-                          >
-                            <SignOut size={15} />
-                            <span>Keluar</span>
-                          </button>
-                        </div>
+                      {user.role === 'ADMIN' && (
+                        <Link
+                          to="/temanimin"
+                          tabIndex={dashOpen ? 0 : -1}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#be416a] hover:bg-[#f6ede9] transition-colors"
+                        >
+                          <ShieldCheck size={15} weight="fill" aria-hidden="true" />
+                          <span>Admin Panel</span>
+                        </Link>
+                      )}
+
+                      <div className="pt-1 mt-1 border-t border-[#ebd9e0]/60">
+                        <button
+                          type="button"
+                          tabIndex={dashOpen ? 0 : -1}
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#982d50] hover:bg-[#f6ede9] transition-colors"
+                        >
+                          <SignOut size={15} aria-hidden="true" />
+                          <span>Keluar</span>
+                        </button>
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               ) : (
                 <>
@@ -272,82 +326,331 @@ export function PublicLayout() {
                     to="/login"
                     className="hidden sm:inline-flex btn-outline text-xs px-4 py-2"
                   >
-                    <SignIn size={15} />
+                    <SignIn size={15} aria-hidden="true" />
                     <span>Masuk</span>
                   </Link>
                   <Link
                     to="/register"
-                    className="btn-primary text-xs px-5 py-2.5"
+                    className="btn-primary text-xs px-4 sm:px-5 py-2.5"
                   >
                     Daftar
                   </Link>
                 </>
               )}
 
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#ebd9e0] bg-white/80 text-[#2b1722] md:hidden"
-                aria-label="Buka menu navigasi"
-              >
-                {mobileMenuOpen ? <X size={20} /> : <List size={20} />}
-              </button>
+              {user ? (
+                <button
+                  ref={menuButtonRef}
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-nav-drawer"
+                  aria-label={`Buka menu navigasi dan akun ${displayName}`}
+                  className={`group inline-flex lg:hidden items-center gap-2 rounded-full border border-[#ebd9e0] bg-white p-1 pr-3 transition-colors duration-200 hover:border-[#be416a]/40 hover:bg-[#f6ede9]/50 ${
+                    mobileMenuOpen ? 'border-[#be416a]/50 bg-[#f6ede9]/60' : ''
+                  }`}
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#be416a] text-xs font-semibold tracking-wide text-white">
+                    {userInitials}
+                  </span>
+
+                  <CaretDown
+                    size={14}
+                    weight="bold"
+                    aria-hidden="true"
+                    className={`text-[#6c5260] transition-transform duration-200 group-hover:text-[#be416a] ${
+                      mobileMenuOpen ? 'rotate-180 text-[#be416a]' : ''
+                    }`}
+                  />
+                </button>
+              ) : (
+                <button
+                  ref={menuButtonRef}
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#ebd9e0] bg-white text-[#2b1722] transition-colors hover:bg-[#f6ede9]/70 lg:hidden"
+                  aria-label="Buka menu navigasi"
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-nav-drawer"
+                >
+                  <List size={20} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         </div>
+      </header>
 
-        {mobileMenuOpen && (
-          <div
-            className="border-b px-4 py-3 md:hidden"
-            style={{
-              background: 'rgba(250, 246, 244, 0.98)',
-              borderColor: 'rgba(235, 217, 224, 0.6)',
-            }}
+      {/* Mobile & Tablet Slide-Over Drawer (Right) */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden ${
+          mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+        aria-hidden={!mobileMenuOpen}
+      >
+        {/* Backdrop */}
+        <div
+          onClick={() => {
+            setMobileMenuOpen(false);
+            menuButtonRef.current?.focus();
+          }}
+          className={`fixed inset-0 bg-[#2b1722]/35 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+            mobileMenuOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* Drawer Panel */}
+        <aside
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi"
+          className={`fixed top-0 right-0 bottom-0 flex w-[min(84vw,340px)] flex-col border-l border-[#ebd9e0] bg-[#faf6f4] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          <div className="flex h-16 items-center justify-between border-b border-[#ebd9e0]/70 px-5">
+            <Link
+              to="/"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center py-1"
+            >
+              <img
+                src="/image/th2.png"
+                alt="Temani Hati"
+                width={108}
+                height={36}
+                className="h-8 w-auto object-contain"
+              />
+            </Link>
+            <button
+              ref={drawerCloseRef}
+              type="button"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                menuButtonRef.current?.focus();
+              }}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#ebd9e0] bg-white text-[#2b1722] transition-colors hover:bg-[#f6ede9]"
+              aria-label="Tutup menu navigasi"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav
+            aria-label="Navigasi mobile dan tablet"
+            className="flex-1 overflow-y-auto px-4 py-4"
           >
-            <div className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.end}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[#f6ede9] text-[#be416a]'
-                        : 'text-[#6c5260] hover:bg-[#f6ede9]/60'
-                    }`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              ))}
-
-              <div className="pt-2 mt-1 border-t border-[#ebd9e0]/60">
-                <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#6c5260]">
-                  Tentang
+            {user && (
+              <div className="mb-4 rounded-2xl bg-white/60 px-3.5 py-3">
+                <p className="truncate text-sm font-semibold text-[#2b1722]">
+                  {user.profile?.fullName ?? 'Member'}
                 </p>
-                {tentangDropdownLinks.map((item) => (
+                <p className="truncate text-xs text-[#6c5260]">{user.email}</p>
+                <span className="mt-2 inline-block rounded-full bg-[#faf6f4] px-2.5 py-0.5 text-[11px] font-semibold text-[#6c5260]">
+                  {user.role === 'ADMIN' ? 'Admin' : 'Member'}
+                </span>
+              </div>
+            )}
+
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#6c5260]">
+              Jelajahi Menu
+            </p>
+            <div className="flex flex-col gap-0.5">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                return (
                   <NavLink
-                    key={item.to}
-                    to={item.to}
+                    key={link.to}
+                    to={link.to}
+                    end={link.end}
+                    tabIndex={mobileMenuOpen ? 0 : -1}
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `block rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                      `flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-[#f6ede9] text-[#be416a]'
-                          : 'text-[#6c5260] hover:bg-[#f6ede9]/60'
+                          ? 'bg-[#be416a] font-semibold text-white'
+                          : 'text-[#2b1722] hover:bg-[#f6ede9]/70'
                       }`
                     }
                   >
-                    {item.label}
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          size={18}
+                          weight={isActive ? 'fill' : 'regular'}
+                          className={`shrink-0 ${
+                            isActive ? 'text-white' : 'text-[#6c5260]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>{link.label}</span>
+                      </>
+                    )}
                   </NavLink>
-                ))}
+                );
+              })}
+
+              {/* Accordion Tentang */}
+              <div>
+                <button
+                  type="button"
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={() => setMobileTentangOpen((prev) => !prev)}
+                  aria-expanded={mobileTentangOpen}
+                  className={`flex min-h-[42px] w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                    isTentangActive
+                      ? 'bg-[#f6ede9] font-semibold text-[#be416a]'
+                      : 'text-[#2b1722] hover:bg-[#f6ede9]/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Info
+                      size={18}
+                      className={`shrink-0 ${
+                        isTentangActive ? 'text-[#be416a]' : 'text-[#6c5260]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Tentang</span>
+                  </span>
+                  <CaretDown
+                    size={14}
+                    weight="bold"
+                    aria-hidden="true"
+                    className={`text-[#6c5260] transition-transform duration-200 ${
+                      mobileTentangOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {mobileTentangOpen && (
+                  <div className="mt-0.5 flex flex-col gap-0.5 pl-9 pr-1">
+                    {tentangDropdownLinks.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        tabIndex={mobileMenuOpen ? 0 : -1}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={({ isActive }) =>
+                          `flex min-h-[40px] items-center rounded-xl px-3 py-2 text-sm transition-colors ${
+                            isActive
+                              ? 'bg-[#f6ede9] font-semibold text-[#be416a]'
+                              : 'text-[#2b1722] hover:bg-[#f6ede9]/60'
+                          }`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
+
+            {user && (
+              <div className="mt-4 border-t border-[#ebd9e0]/70 pt-3.5">
+                <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#6c5260]">
+                  Akun Saya
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {accountMenuLinks.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        tabIndex={mobileMenuOpen ? 0 : -1}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={({ isActive }) =>
+                          `flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                            isActive
+                              ? 'bg-[#be416a] font-semibold text-white'
+                              : 'text-[#2b1722] hover:bg-[#f6ede9]/70'
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <Icon
+                              size={18}
+                              weight={isActive ? 'fill' : 'regular'}
+                              className={`shrink-0 ${
+                                isActive ? 'text-white' : 'text-[#6c5260]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>{item.label}</span>
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+
+                  {user.role === 'ADMIN' && (
+                    <NavLink
+                      to="/temanimin"
+                      tabIndex={mobileMenuOpen ? 0 : -1}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[#be416a] text-white'
+                            : 'text-[#be416a] hover:bg-[#f6ede9]/70'
+                        }`
+                      }
+                    >
+                      <ShieldCheck
+                        size={18}
+                        weight="fill"
+                        className="shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Admin Panel</span>
+                    </NavLink>
+                  )}
+                </div>
+              </div>
+            )}
+          </nav>
+
+          <div className="border-t border-[#ebd9e0]/70 bg-white/70 p-4">
+            {user ? (
+              <button
+                type="button"
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                onClick={handleLogout}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#ebd9e0] bg-white px-4 py-2.5 text-xs font-semibold text-[#982d50] transition-colors hover:bg-[#f6ede9]"
+              >
+                <SignOut size={15} aria-hidden="true" />
+                <span>Keluar</span>
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  to="/login"
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn-outline min-h-[44px] w-full justify-center px-4 py-2.5 text-xs"
+                >
+                  <SignIn size={15} aria-hidden="true" />
+                  <span>Masuk</span>
+                </Link>
+                <Link
+                  to="/register"
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn-primary min-h-[44px] w-full justify-center px-4 py-2.5 text-xs"
+                >
+                  Daftar
+                </Link>
+              </div>
+            )}
           </div>
-        )}
-      </header>
+        </aside>
+      </div>
 
       <main className="flex-1 pb-20 md:pb-0">
         <Outlet />
@@ -369,10 +672,12 @@ export function PublicLayout() {
                 <img
                   src="/image/th2.png"
                   alt="Logo Temani Hati"
+                  width={132}
+                  height={44}
                   className="h-11 w-auto object-contain"
                 />
               </Link>
-              <p className="text-sm leading-relaxed mb-6 text-[#6c5260]">
+              <p className="text-sm leading-relaxed mb-6 text-[#6c5260] max-w-sm">
                 Ruang aman bagi setiap muslimah untuk bertumbuh, berdaya, dan
                 berkarya tanpa mengesampingkan syariat.
               </p>
@@ -382,16 +687,16 @@ export function PublicLayout() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram Temani Hati"
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-110 bg-[#be416a]/10 text-[#be416a]"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center transition-colors duration-200 bg-[#be416a]/10 text-[#be416a] hover:bg-[#be416a] hover:text-white"
                 >
-                  <InstagramLogo size={20} weight="regular" />
+                  <InstagramLogo size={20} weight="regular" aria-hidden="true" />
                 </a>
                 <a
                   href="mailto:temani.hati2@gmail.com"
                   aria-label="Email Temani Hati"
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-110 bg-[#be416a]/10 text-[#be416a]"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center transition-colors duration-200 bg-[#be416a]/10 text-[#be416a] hover:bg-[#be416a] hover:text-white"
                 >
-                  <EnvelopeSimple size={20} weight="regular" />
+                  <EnvelopeSimple size={20} weight="regular" aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -405,7 +710,7 @@ export function PublicLayout() {
                 <li>
                   <Link
                     to="/tentang"
-                    className="text-sm text-[#6c5260] hover:underline"
+                    className="text-sm text-[#6c5260] transition-colors hover:text-[#be416a]"
                   >
                     Tentang Kami
                   </Link>
@@ -413,7 +718,7 @@ export function PublicLayout() {
                 <li>
                   <Link
                     to="/komunitas"
-                    className="text-sm text-[#6c5260] hover:underline"
+                    className="text-sm text-[#6c5260] transition-colors hover:text-[#be416a]"
                   >
                     Program Kami
                   </Link>
@@ -421,7 +726,7 @@ export function PublicLayout() {
                 <li>
                   <Link
                     to="/articles"
-                    className="text-sm text-[#6c5260] hover:underline"
+                    className="text-sm text-[#6c5260] transition-colors hover:text-[#be416a]"
                   >
                     Jurnal &amp; Artikel
                   </Link>
@@ -429,7 +734,7 @@ export function PublicLayout() {
                 <li>
                   <Link
                     to="/events"
-                    className="text-sm text-[#6c5260] hover:underline"
+                    className="text-sm text-[#6c5260] transition-colors hover:text-[#be416a]"
                   >
                     Kegiatan Komunitas
                   </Link>
@@ -446,13 +751,13 @@ export function PublicLayout() {
                 <li>
                   <a
                     href="mailto:temani.hati2@gmail.com"
-                    className="hover:underline"
+                    className="transition-colors hover:text-[#be416a]"
                   >
                     temani.hati2@gmail.com
                   </a>
                 </li>
                 <li className="pt-2">
-                  <p className="font-semibold text-xs uppercase tracking-widest mb-1 text-[#be416a]">
+                  <p className="font-semibold text-xs mb-1 text-[#be416a]">
                     Jam Aktif
                   </p>
                   <p>Senin – Jumat, 09.00 – 17.00 WIB</p>
@@ -466,10 +771,10 @@ export function PublicLayout() {
           <div className="container-xl py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6c5260]">
             <p>© {new Date().getFullYear()} Temani Hati.</p>
             <nav aria-label="Tautan legal" className="flex items-center gap-4">
-              <Link to="/tentang" className="hover:underline">
+              <Link to="/tentang" className="transition-colors hover:text-[#be416a]">
                 Kebijakan Privasi
               </Link>
-              <Link to="/komunitas" className="hover:underline">
+              <Link to="/komunitas" className="transition-colors hover:text-[#be416a]">
                 Syarat &amp; Ketentuan
               </Link>
             </nav>

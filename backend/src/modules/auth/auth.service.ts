@@ -200,13 +200,5 @@ export async function getCurrentUser(userId: string) {
     throw new AppError("Pengguna tidak ditemukan", 404);
   }
 
-  const starSummary = await prisma.starLedger.aggregate({
-    where: { userId },
-    _sum: { amount: true },
-  });
-
-  return {
-    ...user,
-    starBalance: starSummary._sum.amount ?? 0,
-  };
+  return user;
 }

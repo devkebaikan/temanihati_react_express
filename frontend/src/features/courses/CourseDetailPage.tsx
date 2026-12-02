@@ -5,7 +5,6 @@ import {
   CheckCircle,
   LockSimple,
   PlayCircle,
-  Star,
 } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -21,7 +20,7 @@ export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, accessToken, setSession } = useAuthStore();
+  const { user } = useAuthStore();
 
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -41,21 +40,8 @@ export function CourseDetailPage() {
   }, [course, selectedLessonId]);
 
   const enrollMutation = useMutation({
-    mutationFn: (method: 'FREE' | 'STARS') =>
-      enrollCourseApi(course!.id, method),
-    onSuccess: (res) => {
-      if (res.data.starsDeducted > 0 && user && accessToken) {
-        setSession(
-          {
-            ...user,
-            starBalance: Math.max(
-              0,
-              (user.starBalance ?? 0) - res.data.starsDeducted,
-            ),
-          },
-          accessToken,
-        );
-      }
+    mutationFn: (method: 'FREE') => enrollCourseApi(course!.id, method),
+    onSuccess: () => {
       setFeedback('Alhamdulillah, kamu berhasil terdaftar di kelas ini!');
       void queryClient.invalidateQueries({ queryKey: ['courses'] });
     },
@@ -85,7 +71,7 @@ export function CourseDetailPage() {
   const activeLesson =
     course.lessons.find((l) => l.id === selectedLessonId) ?? course.lessons[0];
 
-  const handleEnrollClick = (method: 'FREE' | 'STARS') => {
+  const handleEnrollClick = (method: 'FREE') => {
     if (!user) {
       navigate(`/login?redirect=${encodeURIComponent(`/courses/${course.slug}`)}`);
       return;
@@ -153,21 +139,9 @@ export function CourseDetailPage() {
                     : 'Daftar Kelas Gratis'}
                 </button>
               ) : (
-                course.priceStars && (
-                  <button
-                    type="button"
-                    disabled={enrollMutation.isPending}
-                    onClick={() => handleEnrollClick('STARS')}
-                    className="btn-primary text-xs px-6 py-3"
-                  >
-                    <Star size={16} weight="fill" />
-                    <span>
-                      {enrollMutation.isPending
-                        ? 'Memproses...'
-                        : `Tukar dengan ${course.priceStars} Bintang`}
-                    </span>
-                  </button>
-                )
+                <span className="inline-flex items-center rounded-full border border-[#ebd9e0] bg-white px-4 py-2 text-xs font-medium text-[#6c5260]">
+                  Hubungi admin untuk akses kelas berbayar
+                </span>
               )}
             </div>
           </div>

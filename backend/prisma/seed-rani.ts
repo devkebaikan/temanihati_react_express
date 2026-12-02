@@ -4,7 +4,6 @@ import {
   ArticleStatus,
   Gender,
   KabarHatiMood,
-  StarSourceType,
   TadabburStatus,
   TadabburVisibility,
   TicketStatus,
@@ -102,19 +101,6 @@ async function seedRani() {
       });
     }
 
-    const refId = `LJ_DAILY_${dateStr}_${user.id}`;
-    await prisma.starLedger.upsert({
-      where: { referenceId: refId },
-      create: {
-        userId: user.id,
-        amount: 1,
-        sourceType: StarSourceType.LIGHT_JOURNEY_DAILY,
-        referenceId: refId,
-        monthKey: dateStr.slice(0, 7),
-      },
-      update: {},
-    });
-
     await prisma.kabarHatiLog.upsert({
       where: {
         userId_dateGregorian: { userId: user.id, dateGregorian: dateObj },
@@ -209,26 +195,10 @@ async function seedRani() {
         },
       ],
     });
-
-    const tadabburRef1 = `TADABBUR_PUBLIC_${getPastDateStr(2)}_${user.id}`;
-    const tadabburRef2 = `TADABBUR_PUBLIC_${getPastDateStr(1)}_${user.id}`;
-    for (const [idx, ref] of [tadabburRef1, tadabburRef2].entries()) {
-      await prisma.starLedger.upsert({
-        where: { referenceId: ref },
-        create: {
-          userId: user.id,
-          amount: 3,
-          sourceType: StarSourceType.TADABBUR_PUBLIC,
-          referenceId: ref,
-          monthKey: getPastDateStr(2 - idx).slice(0, 7),
-        },
-        update: {},
-      });
-    }
   }
 
   // 3. Articles Sample Data
-  const publishedArticle = await prisma.article.upsert({
+  await prisma.article.upsert({
     where: { slug: "menemukan-ketenangan-di-tengah-riuhnya-pekerjaan" },
     create: {
       authorId: user.id,
@@ -245,19 +215,6 @@ async function seedRani() {
       publishedAt: new Date(Date.now() - 86400000 * 2),
     },
     update: { coverUrl: "/image/article/ayatayat.jpeg" },
-  });
-
-  const articleStarRef = `ARTICLE_PUB_${publishedArticle.id}`;
-  await prisma.starLedger.upsert({
-    where: { referenceId: articleStarRef },
-    create: {
-      userId: user.id,
-      amount: 10,
-      sourceType: StarSourceType.ARTICLE_PUBLISHED,
-      referenceId: articleStarRef,
-      monthKey: getPastDateStr(0).slice(0, 7),
-    },
-    update: {},
   });
 
   await prisma.article.upsert({
@@ -323,7 +280,6 @@ async function seedRani() {
         "Panduan hangat bagi pemula untuk membangun kedekatan dengan Al-Qur'an, memahami adab tilawah, dan memulai tadabbur harian.",
       thumbnailUrl: "/image/feature/kelas.png",
       priceIdr: 0,
-      priceStars: null,
       isPublished: true,
       lessons: {
         create: [
@@ -367,7 +323,6 @@ async function seedRani() {
         "Kelas rekaman mendalam mengupas empat kisah utama dalam Surah Al-Kahfi sebagai pelindung dari fitnah zaman modern.",
       thumbnailUrl: "/image/feature/jurnal-harian.png",
       priceIdr: 20000,
-      priceStars: 15,
       isPublished: true,
       lessons: {
         create: [
@@ -410,7 +365,6 @@ async function seedRani() {
         "Kelas ringkas memadukan pendekatan psikologi modern dan ketenangan syariat untuk mengelola cemas dan lelah batin.",
       thumbnailUrl: "/image/feature/mood.png",
       priceIdr: 0,
-      priceStars: null,
       isPublished: true,
       lessons: {
         create: [
@@ -606,12 +560,52 @@ async function seedRani() {
     });
   }
 
-  const starSum = await prisma.starLedger.aggregate({
-    where: { userId: user.id },
-    _sum: { amount: true },
-  });
+  // 6. Seed Default MoodQuotes if empty
+  const existingMoodQuotes = await prisma.moodQuote.count();
+  if (existingMoodQuotes === 0) {
+    await prisma.moodQuote.createMany({
+      data: [
+        {
+          mood: KabarHatiMood.FAR,
+          motivationText:
+            "Tidak apa-apa jika hari ini hatimu terasa jauh dan berat. Allah Maha Mendekat kepada hamba yang tetap mengetuk pintu-Nya meski dengan langkah yang pelan.",
+          hadithText:
+            "\"Jika hamba-Ku mendekat kepada-Ku sejengkal, niscaya Aku akan mendekat kepadanya sehasta. Dan jika ia datang kepada-Ku dengan berjalan, niscaya Aku akan datang kepadanya dengan berlari.\"",
+          hadithSource: "HR. Bukhari no. 7405 & Muslim no. 2675 (Hadits Qudsi)",
+          isActive: true,
+        },
+        {
+          mood: KabarHatiMood.SCATTERED,
+          motivationText:
+            "Saat pikiran bercabang dan fokus terasa buyar, tarik napas perlahan. Sederhanakan satu langkah kecil hari ini dan titipkan sisanya dalam penjagaan Allah.",
+          hadithText:
+            "\"Sesungguhnya Allah mencintai seseorang yang apabila mengerjakan suatu pekerjaan, ia melakukannya dengan itqan (tekun dan tenang).\"",
+          hadithSource: "HR. Al-Baihaqi dalam Syu'abul Iman",
+          isActive: true,
+        },
+        {
+          mood: KabarHatiMood.PRESENT,
+          motivationText:
+            "Alhamdulillah atas hati yang mulai tenang dan hadir hari ini. Jaga ritme kebaikan kecil ini agar terus tumbuh menjadi keteguhan iman.",
+          hadithText:
+            "\"Amalan yang paling dicintai oleh Allah adalah amalan yang dilakukan secara konsisten (istiqamah) meskipun sedikit.\"",
+          hadithSource: "HR. Bukhari no. 6464 & Muslim no. 783",
+          isActive: true,
+        },
+        {
+          mood: KabarHatiMood.DEEPLY_PRESENT,
+          motivationText:
+            "MasyaAllah, nikmatilah hangatnya kedekatan hati dengan Allah hari ini. Semoga ketenangan ini menjadi cahaya dan kebaikan bagi sekelilingmu.",
+          hadithText:
+            "\"Barangsiapa yang ridha Allah sebagai Rabb-nya, Islam sebagai agamanya, dan Muhammad sebagai Rasul-Nya, maka ia telah merasakan manisnya iman.\"",
+          hadithSource: "HR. Muslim no. 34",
+          isActive: true,
+        },
+      ],
+    });
+  }
 
-  // 6. Seed Admin Account (admin@temanihati.com / 111111)
+  // 7. Seed Admin Account (admin@temanihati.com / 111111)
   const adminEmail = "admin@temanihati.com";
   await prisma.user.upsert({
     where: { email: adminEmail },
@@ -636,7 +630,7 @@ async function seedRani() {
   });
 
   console.log(
-    `Seed selesai untuk ${email} (User ID: ${user.id}, Saldo Bintang: ${starSum._sum.amount ?? 0}) & Admin (${adminEmail})`,
+    `Seed selesai untuk ${email} (User ID: ${user.id}) & Admin (${adminEmail})`,
   );
 }
 

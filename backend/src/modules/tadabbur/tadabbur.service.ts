@@ -1,5 +1,4 @@
 import {
-  StarSourceType,
   TadabburStatus,
   TadabburVisibility,
 } from "@prisma/client";
@@ -9,44 +8,6 @@ import type {
   CreateTadabburInput,
   UpdateTadabburInput,
 } from "./tadabbur.schema";
-
-async function maybeAwardTadabburStar(params: {
-  userId: string;
-  visibility: TadabburVisibility;
-  status: TadabburStatus;
-  content: string;
-  localDate?: string;
-}): Promise<boolean> {
-  if (
-    params.visibility !== TadabburVisibility.PUBLIC ||
-    params.status !== TadabburStatus.PUBLISHED ||
-    params.content.trim().length < 100
-  ) {
-    return false;
-  }
-
-  const dateKey = params.localDate ?? new Date().toISOString().slice(0, 10);
-  const referenceId = `TADABBUR_PUBLIC_${dateKey}_${params.userId}`;
-
-  const existing = await prisma.starLedger.findUnique({
-    where: { referenceId },
-  });
-  if (existing) {
-    return false;
-  }
-
-  await prisma.starLedger.create({
-    data: {
-      userId: params.userId,
-      amount: 3,
-      sourceType: StarSourceType.TADABBUR_PUBLIC,
-      referenceId,
-      monthKey: dateKey.slice(0, 7),
-    },
-  });
-
-  return true;
-}
 
 export async function listMyTadabbur(userId: string) {
   return prisma.tadabburEntry.findMany({
@@ -95,15 +56,7 @@ export async function createTadabbur(
     },
   });
 
-  const starAwarded = await maybeAwardTadabburStar({
-    userId,
-    visibility: entry.visibility,
-    status: entry.status,
-    content: entry.content,
-    localDate: input.localDate,
-  });
-
-  return { entry, starAwarded };
+  return { entry };
 }
 
 export async function updateTadabbur(
@@ -130,15 +83,7 @@ export async function updateTadabbur(
     },
   });
 
-  const starAwarded = await maybeAwardTadabburStar({
-    userId,
-    visibility: entry.visibility,
-    status: entry.status,
-    content: entry.content,
-    localDate: input.localDate,
-  });
-
-  return { entry, starAwarded };
+  return { entry };
 }
 
 export async function deleteTadabbur(userId: string, entryId: string) {

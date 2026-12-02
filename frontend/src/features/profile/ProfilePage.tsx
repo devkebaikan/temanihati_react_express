@@ -655,8 +655,8 @@ export function ProfilePage() {
               <h2 className="font-display text-lg font-semibold">Hapus Akun</h2>
             </div>
             <p className="text-xs text-[#6c5260]">
-              Tindakan ini permanen dan menghapus seluruh data Light Journey,
-              Tadabbur, dan saldo Bintangmu. Ketik <strong>HAPUS AKUN</strong>{' '}
+              Tindakan ini permanen dan menghapus seluruh data Light Journey dan
+              Tadabburmu. Ketik <strong>HAPUS AKUN</strong>{' '}
               untuk melanjutkan.
             </p>
             <div className="flex flex-wrap gap-2">

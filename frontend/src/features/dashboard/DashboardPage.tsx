@@ -15,6 +15,8 @@ import {
   setKabarHatiApi,
   type KabarHatiMood,
 } from '../light-journey/lightJourneyApi';
+import { MoodGuidanceCard } from '../light-journey/components/MoodGuidanceCard';
+import { PohonAmalCard } from '../light-journey/components/PohonAmalCard';
 
 export function DashboardPage() {
   const user = useAuthStore((s) => s.user);
@@ -86,7 +88,7 @@ export function DashboardPage() {
           </div>
           <p className="mt-2.5 text-sm text-[#6c5260]">
             Tuangkan perenungan ayat Al-Qur&apos;an secara pribadi atau bagikan ke
-            komunitas untuk meraih +3 Bintang/hari.
+            komunitas sebagai pengingat bersama.
           </p>
         </Link>
       </div>
@@ -121,7 +123,20 @@ export function DashboardPage() {
             );
           })}
         </div>
+
+        <MoodGuidanceCard mood={lj?.kabarHati} quote={lj?.kabarHatiQuote} />
       </section>
+
+      {lj?.hasConfiguredAmalans && (
+        <section>
+          <PohonAmalCard
+            completedCount={lj.summary.completedCount}
+            totalRequired={lj.summary.totalRequired}
+            streak={lj.streak}
+            compact
+          />
+        </section>
+      )}
     </div>
   );
 }

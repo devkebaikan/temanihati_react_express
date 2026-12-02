@@ -23,7 +23,6 @@ export const adminCourseSchema = z.object({
   description: z.string().trim().min(10, "Deskripsi minimal 10 karakter").max(5000),
   thumbnailUrl: imageUrlSchema,
   priceIdr: z.coerce.number().int().min(0).default(0),
-  priceStars: z.coerce.number().int().min(1).optional().nullable(),
   isPublished: z.boolean().default(false),
 });
 
@@ -120,7 +119,6 @@ export async function createAdminCourse(raw: z.infer<typeof adminCourseSchema>) 
       description: input.description,
       thumbnailUrl: input.thumbnailUrl || null,
       priceIdr: input.priceIdr,
-      priceStars: input.priceStars ?? null,
       isPublished: input.isPublished,
     },
   });
@@ -148,8 +146,6 @@ export async function updateAdminCourse(
       thumbnailUrl:
         input.thumbnailUrl === undefined ? undefined : input.thumbnailUrl || null,
       priceIdr: input.priceIdr ?? undefined,
-      priceStars:
-        input.priceStars === undefined ? undefined : input.priceStars,
       isPublished: input.isPublished ?? undefined,
     },
   });
