@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { getHijriDateInfo } from '../../../lib/date';
-import { fetchMonthlyRecap } from '../lightJourneyApi';
+import { fetchMonthlyRecap, getMoodMeta } from '../lightJourneyApi';
+import { MoodCalendarCard } from './MoodCalendarCard';
+import { MoodIcon } from './MoodIcon';
 
 interface MonthlyRecapPanelProps {
   month: string;
@@ -23,7 +25,10 @@ export function MonthlyRecapPanel({ month }: MonthlyRecapPanelProps) {
   const days = data?.days ?? [];
 
   return (
-    <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-card">
+    <div className="space-y-6">
+      <MoodCalendarCard initialMonth={month} />
+
+      <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#2b1722]">
@@ -51,6 +56,7 @@ export function MonthlyRecapPanel({ month }: MonthlyRecapPanelProps) {
           const dayNum = d.date.slice(8, 10);
           const hijri = getHijriDateInfo(d.date);
           const isFull = d.totalCount > 0 && d.completedCount >= d.totalCount;
+          const moodMeta = getMoodMeta(d.mood);
 
           return (
             <div
@@ -65,12 +71,19 @@ export function MonthlyRecapPanel({ month }: MonthlyRecapPanelProps) {
             >
               <div className="flex items-center justify-between text-[10px] text-[#6c5260]">
                 <span>{dayNum}</span>
-                {hijri.isAyyamulBidh && (
-                  <span
-                    title={`Ayyamul Bidh (${hijri.dayNumber} H)`}
-                    className="h-2 w-2 rounded-full bg-cream-500"
-                  />
-                )}
+                <span className="flex items-center gap-1">
+                  {moodMeta && d.mood && (
+                    <span title={moodMeta.label}>
+                      <MoodIcon mood={d.mood} sizeClass="h-4 w-4" />
+                    </span>
+                  )}
+                  {hijri.isAyyamulBidh && (
+                    <span
+                      title={`Ayyamul Bidh (${hijri.dayNumber} H)`}
+                      className="h-2 w-2 rounded-full bg-cream-500"
+                    />
+                  )}
+                </span>
               </div>
               <p className="mt-1 text-xs font-semibold text-[#2b1722]">
                 {d.isHaid ? 'Jeda' : `${d.completedCount}/${d.totalCount}`}
@@ -80,6 +93,7 @@ export function MonthlyRecapPanel({ month }: MonthlyRecapPanelProps) {
           );
         })}
       </div>
+    </div>
     </div>
   );
 }

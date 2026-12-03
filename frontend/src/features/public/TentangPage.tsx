@@ -59,8 +59,7 @@ export function TentangPage() {
         aria-labelledby="about-page-heading"
         className="py-20 sm:py-28 text-center"
         style={{
-          background:
-            'radial-gradient(circle at 50% 20%, #f6ede9 0%, #faf6f4 70%)',
+          backgroundColor: '#f6ede9',
           borderBottom: '1px solid rgba(235, 217, 224, 0.6)',
         }}
       >

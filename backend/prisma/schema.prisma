@@ -46,10 +46,11 @@ enum AmalanTargetType {
 }
 
 enum KabarHatiMood {
-  FAR
-  SCATTERED
-  PRESENT
-  DEEPLY_PRESENT
+  HAPPY
+  SAD
+  ANXIOUS
+  ANGRY
+  TIRED
 }
 
 enum TadabburVisibility {

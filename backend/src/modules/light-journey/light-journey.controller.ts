@@ -114,6 +114,7 @@ export async function handleSetKabarHati(
     userId,
     req.body.date,
     req.body.mood,
+    req.body.source,
   );
   res.json({ success: true, data: { log, quote } });
 }

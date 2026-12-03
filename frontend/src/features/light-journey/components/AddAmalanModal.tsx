@@ -118,7 +118,7 @@ export function AddAmalanModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 rounded-full bg-cta-gradient px-5 py-2 text-sm font-semibold text-white shadow-soft disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#be416a] hover:bg-[#982d50] transition-colors px-5 py-2 text-sm font-semibold text-white shadow-soft disabled:opacity-60"
             >
               <Plus size={16} />
               <span>{isSubmitting ? 'Menyimpan...' : 'Simpan'}</span>

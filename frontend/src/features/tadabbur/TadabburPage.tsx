@@ -442,7 +442,7 @@ export function TadabburPage() {
                 type="button"
                 disabled={saveMutation.isPending}
                 onClick={() => handleSave('PUBLISHED')}
-                className="rounded-full bg-cta-gradient px-5 py-2 text-xs font-semibold text-white shadow-soft"
+                className="rounded-full bg-[#be416a] hover:bg-[#982d50] transition-colors px-5 py-2 text-xs font-semibold text-white shadow-soft"
               >
                 {saveMutation.isPending ? 'Menyimpan...' : 'Publikasikan'}
               </button>

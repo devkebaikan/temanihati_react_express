@@ -29,7 +29,7 @@ const navLinks = [
   { to: '/', label: 'Beranda', icon: House, end: true },
   { to: '/quran', label: 'Al-Qur\'an', icon: BookOpenText },
   { to: '/doa', label: 'Doa & Dzikir', icon: BookBookmark },
-  { to: '/light-journey', label: 'Light Journey', icon: Sparkle },
+  { to: '/teman-langkah', label: 'Teman Langkah', icon: Sparkle },
   { to: '/courses', label: 'Kelas', icon: GraduationCap },
   { to: '/events', label: 'Kegiatan', icon: CalendarBlank },
   { to: '/articles', label: 'Jurnal', icon: Article },
@@ -42,7 +42,7 @@ const tentangDropdownLinks = [
 
 const accountMenuLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: Compass },
-  { to: '/light-journey', label: 'Light Journey', icon: Sparkle },
+  { to: '/teman-langkah', label: 'Teman Langkah', icon: Sparkle },
   { to: '/my-courses', label: 'Kelas Saya', icon: GraduationCap },
   { to: '/tickets', label: 'Tiket Event', icon: Ticket },
   { to: '/profile', label: 'Profil & Pengaturan', icon: User },

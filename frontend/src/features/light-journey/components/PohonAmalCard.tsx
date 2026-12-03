@@ -1,4 +1,4 @@
-import { Plant, Sparkle } from '@phosphor-icons/react';
+import { Plant } from '@phosphor-icons/react';
 
 interface PohonAmalCardProps {
   completedCount: number;
@@ -76,7 +76,7 @@ export function PohonAmalCard({
 
   return (
     <div
-      className={`rounded-3xl border border-[#ebd9e0] bg-gradient-to-b from-[#fdf9f8] via-[#faf3f0] to-[#f4ebe7] shadow-card overflow-hidden ${
+      className={`rounded-3xl border border-[#ebd9e0] bg-[#faf5f3] shadow-card overflow-hidden ${
         compact ? 'p-4' : 'p-5 sm:p-6'
       }`}
     >
@@ -96,10 +96,10 @@ export function PohonAmalCard({
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#be416a] border border-[#ebd9e0] shadow-sm tabular-nums">
+        {/* <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#be416a] border border-[#ebd9e0] shadow-sm tabular-nums">
           <Sparkle size={13} weight="fill" />
           <span>{pct}%</span>
-        </span>
+        </span> */}
       </div>
 
       {/* Animated SVG Tree */}

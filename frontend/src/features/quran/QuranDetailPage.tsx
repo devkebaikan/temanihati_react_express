@@ -154,7 +154,7 @@ export function QuranDetailPage() {
         <p className="text-sm text-[#6c5260]">Surah tidak dapat dimuat.</p>
         <Link
           to="/quran"
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-cta-gradient px-5 py-2 text-sm font-semibold text-white"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#be416a] hover:bg-[#982d50] transition-colors px-5 py-2 text-sm font-semibold text-white"
         >
           <ArrowLeft size={16} />
           <span>Kembali ke Daftar Surah</span>
@@ -489,7 +489,7 @@ export function QuranDetailPage() {
         {surah.suratSelanjutnya && (
           <Link
             to={`/quran/${surah.suratSelanjutnya.nomor}`}
-            className="inline-flex items-center gap-2 rounded-full bg-cta-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-soft"
+            className="inline-flex items-center gap-2 rounded-full bg-[#be416a] hover:bg-[#982d50] transition-colors px-5 py-2.5 text-sm font-semibold text-white shadow-soft"
           >
             <span>{surah.suratSelanjutnya.namaLatin}</span>
             <ArrowRight size={16} />

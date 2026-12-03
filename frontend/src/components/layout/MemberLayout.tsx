@@ -24,7 +24,7 @@ const sidebarGroups = [
     title: 'Pembelajaran',
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: Compass, end: true },
-      { to: '/light-journey', label: 'Light Journey', icon: Sparkle },
+      { to: '/teman-langkah', label: 'Teman Langkah', icon: Sparkle },
       { to: '/quran', label: 'Al-Qur\'an', icon: BookOpenText },
       { to: '/doa', label: 'Doa & Dzikir', icon: HandsPraying },
       { to: '/tadabbur', label: 'Ruang Tadabbur', icon: Notebook },

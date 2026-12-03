@@ -10,18 +10,20 @@ import {
   type KabarHatiMoodKey,
 } from './adminApi';
 
-const MOOD_OPTIONS: Array<{ id: KabarHatiMoodKey; label: string }> = [
-  { id: 'FAR', label: 'Merasa Jauh' },
-  { id: 'SCATTERED', label: 'Terpecah Fokus' },
-  { id: 'PRESENT', label: 'Hadir' },
-  { id: 'DEEPLY_PRESENT', label: 'Sangat Hadir' },
+const MOOD_OPTIONS: Array<{ id: KabarHatiMoodKey; label: string; emoji: string }> = [
+  { id: 'HAPPY', label: 'Senang', emoji: '😊' },
+  { id: 'SAD', label: 'Sedih', emoji: '😢' },
+  { id: 'ANXIOUS', label: 'Cemas', emoji: '😰' },
+  { id: 'ANGRY', label: 'Marah', emoji: '😠' },
+  { id: 'TIRED', label: 'Lelah', emoji: '😴' },
 ];
 
 const MOOD_LABEL_MAP: Record<KabarHatiMoodKey, string> = {
-  FAR: 'Merasa Jauh',
-  SCATTERED: 'Terpecah Fokus',
-  PRESENT: 'Hadir',
-  DEEPLY_PRESENT: 'Sangat Hadir',
+  HAPPY: '😊 Senang',
+  SAD: '😢 Sedih',
+  ANXIOUS: '😰 Cemas',
+  ANGRY: '😠 Marah',
+  TIRED: '😴 Lelah',
 };
 
 export function AdminMoodsPage() {
@@ -29,7 +31,7 @@ export function AdminMoodsPage() {
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<AdminMoodQuoteItem | null>(null);
 
-  const [mood, setMood] = useState<KabarHatiMoodKey>('FAR');
+  const [mood, setMood] = useState<KabarHatiMoodKey>('HAPPY');
   const [motivationText, setMotivationText] = useState('');
   const [hadithText, setHadithText] = useState('');
   const [hadithSource, setHadithSource] = useState('');
@@ -83,7 +85,7 @@ export function AdminMoodsPage() {
 
   const openNew = () => {
     setEditing(null);
-    setMood(filterMood === 'ALL' ? 'FAR' : filterMood);
+    setMood(filterMood === 'ALL' ? 'HAPPY' : filterMood);
     setMotivationText('');
     setHadithText('');
     setHadithSource('');
@@ -108,11 +110,11 @@ export function AdminMoodsPage() {
           <div>
             <span className="section-label !mb-1">Today&apos;s Mood</span>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
-              Motivasi &amp; Hadits Mood
+              Afirmasi &amp; Ayat Mood
             </h1>
             <p className="mt-1 text-sm text-[#6c5260]">
-              Kelola kalimat motivasi dan hadits yang muncul saat member memilih
-              kondisi hatinya hari ini.
+              Kelola kalimat afirmasi dan ayat/hadits yang muncul saat member
+              memilih suasana hatinya hari ini.
             </p>
           </div>
           <button
@@ -148,7 +150,7 @@ export function AdminMoodsPage() {
                   : 'border-[#ebd9e0] bg-white text-[#6c5260] hover:border-[#be416a]/40'
               }`}
             >
-              {opt.label}
+              {opt.emoji} {opt.label}
             </button>
           ))}
         </div>
@@ -263,7 +265,7 @@ export function AdminMoodsPage() {
                 >
                   {MOOD_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
-                      {opt.label}
+                      {opt.emoji} {opt.label}
                     </option>
                   ))}
                 </select>
@@ -271,7 +273,7 @@ export function AdminMoodsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#6c5260] mb-1">
-                  Kalimat Motivasi
+                  Kalimat Afirmasi
                 </label>
                 <textarea
                   rows={3}
@@ -279,14 +281,14 @@ export function AdminMoodsPage() {
                   minLength={10}
                   value={motivationText}
                   onChange={(e) => setMotivationText(e.target.value)}
-                  placeholder="Tulis kalimat penguat hati yang hangat..."
+                  placeholder="Tulis kalimat afirmasi penguat hati yang hangat..."
                   className="input-field"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#6c5260] mb-1">
-                  Teks Hadits / Pengingat Nabawi
+                  Teks Ayat Al-Qur&apos;an / Hadits
                 </label>
                 <textarea
                   rows={3}
@@ -301,7 +303,7 @@ export function AdminMoodsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#6c5260] mb-1">
-                  Sumber / Perawi Hadits
+                  Sumber Ayat / Perawi Hadits
                 </label>
                 <input
                   type="text"
@@ -309,7 +311,7 @@ export function AdminMoodsPage() {
                   minLength={3}
                   value={hadithSource}
                   onChange={(e) => setHadithSource(e.target.value)}
-                  placeholder="Contoh: HR. Bukhari no. 6464 & Muslim no. 783"
+                  placeholder="Contoh: QS. Ar-Ra'd: 28 atau HR. Bukhari no. 6114"
                   className="input-field"
                 />
               </div>

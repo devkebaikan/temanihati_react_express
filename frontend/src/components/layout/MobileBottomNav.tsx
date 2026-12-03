@@ -14,7 +14,7 @@ export function MobileBottomNav() {
   const items = [
     { to: '/', label: 'Beranda', icon: House, end: true },
     { to: '/quran', label: 'Mushaf', icon: BookOpenText, end: false },
-    { to: '/light-journey', label: 'Light Journey', icon: Sparkle, end: false },
+    { to: '/teman-langkah', label: 'Langkah', icon: Sparkle, end: false },
     { to: '/events', label: 'Kegiatan', icon: CalendarBlank, end: false },
     {
       to: user ? '/dashboard' : '/login',

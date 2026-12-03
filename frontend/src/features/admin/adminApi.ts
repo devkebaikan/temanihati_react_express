@@ -371,7 +371,7 @@ export async function deleteAdminAmalanApi(id: string) {
 // MOOD QUOTES
 // ==========================================
 
-export type KabarHatiMoodKey = 'FAR' | 'SCATTERED' | 'PRESENT' | 'DEEPLY_PRESENT';
+export type KabarHatiMoodKey = 'HAPPY' | 'SAD' | 'ANXIOUS' | 'ANGRY' | 'TIRED';
 
 export interface AdminMoodQuoteItem {
   id: string;

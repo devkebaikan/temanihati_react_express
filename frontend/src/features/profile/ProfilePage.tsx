@@ -528,7 +528,7 @@ export function ProfilePage() {
             <div className="flex flex-wrap gap-2 pt-1">
               {[
                 { id: 'DASHBOARD', label: 'Dashboard' },
-                { id: 'LIGHT_JOURNEY', label: 'Light Journey' },
+                { id: 'LIGHT_JOURNEY', label: 'Teman Langkah' },
                 { id: 'LAST_OPENED', label: 'Terakhir Dibuka' },
               ].map((opt) => (
                 <button
@@ -655,7 +655,7 @@ export function ProfilePage() {
               <h2 className="font-display text-lg font-semibold">Hapus Akun</h2>
             </div>
             <p className="text-xs text-[#6c5260]">
-              Tindakan ini permanen dan menghapus seluruh data Light Journey dan
+              Tindakan ini permanen dan menghapus seluruh data Teman Langkah dan
               Tadabburmu. Ketik <strong>HAPUS AKUN</strong>{' '}
               untuk melanjutkan.
             </p>

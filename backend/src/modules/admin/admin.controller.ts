@@ -185,8 +185,8 @@ export async function handleDeleteAmalanTemplate(req: Request, res: Response) {
 export async function handleListMoodQuotes(req: Request, res: Response) {
   const moodParam =
     typeof req.query.mood === "string" &&
-    ["FAR", "SCATTERED", "PRESENT", "DEEPLY_PRESENT"].includes(req.query.mood)
-      ? (req.query.mood as "FAR" | "SCATTERED" | "PRESENT" | "DEEPLY_PRESENT")
+    ["HAPPY", "SAD", "ANXIOUS", "ANGRY", "TIRED"].includes(req.query.mood)
+      ? (req.query.mood as "HAPPY" | "SAD" | "ANXIOUS" | "ANGRY" | "TIRED")
       : undefined;
   const quotes = await listMoodQuotesForAdmin(moodParam);
   res.json({ success: true, data: { quotes } });

@@ -6,6 +6,7 @@ import {
   Sparkle,
 } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getLocalDateString } from '../../lib/date';
 import { useAuthStore } from '../../stores/authStore';
@@ -14,8 +15,12 @@ import {
   fetchDayOverview,
   setKabarHatiApi,
   type KabarHatiMood,
+  type MoodQuote,
 } from '../light-journey/lightJourneyApi';
+import { MoodCalendarCard } from '../light-journey/components/MoodCalendarCard';
 import { MoodGuidanceCard } from '../light-journey/components/MoodGuidanceCard';
+import { MoodGuidanceModal } from '../light-journey/components/MoodGuidanceModal';
+import { MoodIcon } from '../light-journey/components/MoodIcon';
 import { PohonAmalCard } from '../light-journey/components/PohonAmalCard';
 
 export function DashboardPage() {
@@ -24,14 +29,22 @@ export function DashboardPage() {
   const todayStr = getLocalDateString();
   const name = user?.profile?.fullName || 'Sahabat';
 
+  const [moodModalOpen, setMoodModalOpen] = useState(false);
+  const [modalMood, setModalMood] = useState<KabarHatiMood | null>(null);
+  const [modalQuote, setModalQuote] = useState<MoodQuote | null>(null);
+
   const { data: lj } = useQuery({
     queryKey: ['light-journey', 'day', todayStr],
     queryFn: () => fetchDayOverview(todayStr),
   });
 
   const kabarHatiMutation = useMutation({
-    mutationFn: (mood: KabarHatiMood) => setKabarHatiApi(todayStr, mood),
-    onSuccess: () => {
+    mutationFn: (mood: KabarHatiMood) =>
+      setKabarHatiApi(todayStr, mood, 'dashboard'),
+    onSuccess: (res, mood) => {
+      setModalMood(mood);
+      setModalQuote(res.data.quote);
+      setMoodModalOpen(true);
       void queryClient.invalidateQueries({ queryKey: ['light-journey'] });
     },
   });
@@ -50,9 +63,9 @@ export function DashboardPage() {
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/light-journey" className="btn-primary text-xs px-5 py-2.5">
+          <Link to="/teman-langkah" className="btn-primary text-xs px-5 py-2.5">
             <Sparkle size={16} weight="fill" />
-            <span>Buka Light Journey</span>
+            <span>Buka Teman Langkah</span>
           </Link>
           <Link to="/quran" className="btn-outline text-xs px-5 py-2.5">
             <BookOpenText size={16} />
@@ -62,10 +75,10 @@ export function DashboardPage() {
       </section>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <Link to="/light-journey" className="card card-hover block">
+        <Link to="/teman-langkah" className="card card-hover block">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-[#2b1722]">
-              Light Journey Hari Ini
+              Teman Langkah Hari Ini
             </h2>
             <span className="tag gap-1">
               <Flame size={14} weight="fill" className="text-[#c4824d]" />
@@ -96,15 +109,15 @@ export function DashboardPage() {
       <section className="card">
         <div className="flex items-center gap-2">
           <Heart size={20} weight="fill" className="text-[#be416a]" />
-          <h2 className="font-display text-lg font-semibold text-[#2b1722]">
-            Bagaimana kehadiran hatimu hari ini?
+          <h2 className="font-display text-lg sm:text-xl font-semibold text-[#2b1722]">
+            Bagaimana suasana hatimu hari ini?
           </h2>
         </div>
         <p className="mt-1 text-xs text-[#6c5260]">
-          Ini adalah refleksi personal, bukan pengukuran. Tidak ada nilai benar atau salah.
+          Pilih kondisi emosimu untuk mengenali perasaan diri dan menerima afirmasi serta ayat penguat hati.
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3">
           {KABAR_HATI_OPTIONS.map((opt) => {
             const active = lj?.kabarHati === opt.id;
             return (
@@ -112,13 +125,22 @@ export function DashboardPage() {
                 key={opt.id}
                 type="button"
                 onClick={() => kabarHatiMutation.mutate(opt.id)}
-                className={`rounded-2xl border px-3 py-2.5 text-sm font-medium transition-all ${
+                className={`group flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3.5 text-sm font-medium transition-all ${
                   active
-                    ? 'border-[#be416a] bg-[#f6ede9] text-[#982d50] shadow-sm'
-                    : 'border-[#ebd9e0] bg-[#faf6f4] text-[#6c5260] hover:border-[#be416a]/40'
+                    ? opt.activeClass
+                    : 'border-[#ebd9e0] bg-[#faf6f4] text-[#6c5260] hover:border-[#be416a]/40 hover:bg-white'
                 }`}
               >
-                {opt.label}
+                <MoodIcon
+                  mood={opt.id}
+                  sizeClass="h-12 w-12"
+                  className={`border border-[#ebd9e0] shadow-sm transition-transform duration-200 group-hover:scale-110 ${
+                    active ? 'scale-105 ring-2 ring-[#be416a]/30' : ''
+                  }`}
+                />
+                <span className="text-xs sm:text-sm font-semibold">
+                  {opt.label}
+                </span>
               </button>
             );
           })}
@@ -127,16 +149,29 @@ export function DashboardPage() {
         <MoodGuidanceCard mood={lj?.kabarHati} quote={lj?.kabarHatiQuote} />
       </section>
 
-      {lj?.hasConfiguredAmalans && (
-        <section>
-          <PohonAmalCard
-            completedCount={lj.summary.completedCount}
-            totalRequired={lj.summary.totalRequired}
-            streak={lj.streak}
-            compact
-          />
-        </section>
-      )}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className={lj?.hasConfiguredAmalans ? 'lg:col-span-7' : 'lg:col-span-12'}>
+          <MoodCalendarCard />
+        </div>
+
+        {lj?.hasConfiguredAmalans && (
+          <div className="lg:col-span-5">
+            <PohonAmalCard
+              completedCount={lj.summary.completedCount}
+              totalRequired={lj.summary.totalRequired}
+              streak={lj.streak}
+              compact
+            />
+          </div>
+        )}
+      </div>
+
+      <MoodGuidanceModal
+        open={moodModalOpen}
+        onClose={() => setMoodModalOpen(false)}
+        mood={modalMood ?? lj?.kabarHati}
+        quote={modalQuote ?? lj?.kabarHatiQuote}
+      />
     </div>
   );
 }

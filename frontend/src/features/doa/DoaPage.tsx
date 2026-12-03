@@ -83,7 +83,7 @@ export function DoaPage() {
       });
     },
     onSuccess: () => {
-      setLjFeedback(`${targetDzikirTitle} berhasil ditandai di Light Journey!`);
+      setLjFeedback(`${targetDzikirTitle} berhasil ditandai di Teman Langkah!`);
       setTimeout(() => setLjFeedback(null), 4000);
       void queryClient.invalidateQueries({ queryKey: ['light-journey'] });
     },
@@ -257,12 +257,12 @@ export function DoaPage() {
               {matchingLjAmalan.isCompleted ? (
                 <>
                   <CheckCircle size={15} weight="fill" />
-                  <span>Sudah Selesai di Light Journey</span>
+                  <span>Sudah Selesai di Teman Langkah</span>
                 </>
               ) : (
                 <>
                   <Sparkle size={15} weight="fill" />
-                  <span>Tandai Selesai di Light Journey</span>
+                  <span>Tandai Selesai di Teman Langkah</span>
                 </>
               )}
             </button>

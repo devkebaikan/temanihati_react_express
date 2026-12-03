@@ -61,7 +61,7 @@ export function LoginPage() {
             Selamat Datang Kembali
           </h1>
           <p className="mt-1 text-sm text-[#6c5260]">
-            Masuk untuk melanjutkan Light Journey dan catatan tadabburmu.
+            Masuk untuk melanjutkan Teman Langkah dan catatan tadabburmu.
           </p>
         </div>
 

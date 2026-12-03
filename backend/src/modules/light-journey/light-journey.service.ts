@@ -349,8 +349,22 @@ export async function setKabarHati(
   userId: string,
   dateStr: string,
   mood: KabarHatiMood,
+  source: "dashboard" | "light-journey" = "dashboard",
 ) {
   const date = parseDateOnly(dateStr);
+
+  if (source === "light-journey") {
+    const existing = await prisma.kabarHatiLog.findUnique({
+      where: { userId_dateGregorian: { userId, dateGregorian: date } },
+    });
+    if (existing) {
+      throw new AppError(
+        "Mood hari ini sudah dipilih. Kamu dapat mengubahnya di halaman Dashboard.",
+        400,
+      );
+    }
+  }
+
   const [log, quote] = await Promise.all([
     prisma.kabarHatiLog.upsert({
       where: { userId_dateGregorian: { userId, dateGregorian: date } },

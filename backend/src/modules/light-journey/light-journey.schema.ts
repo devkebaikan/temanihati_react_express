@@ -33,6 +33,7 @@ export const haidDateSchema = z.object({
 export const kabarHatiSchema = z.object({
   date: z.string().regex(dateRegex, "Format tanggal harus YYYY-MM-DD"),
   mood: z.nativeEnum(KabarHatiMood),
+  source: z.enum(["dashboard", "light-journey"]).optional().default("dashboard"),
 });
 
 export const createTaakhiSchema = z.object({

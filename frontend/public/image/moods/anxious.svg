@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#ffffff"/>
+  <!-- Sweating drops -->
+  <path d="M30 82 Q20 96 28 101 Q36 96 30 82 Z" fill="#9fd4f5" stroke="#5a3222" stroke-width="2.5"/>
+  <path d="M172 64 Q182 78 174 83 Q166 78 172 64 Z" fill="#9fd4f5" stroke="#5a3222" stroke-width="2.5"/>
+  <path d="M178 96 Q186 106 180 111 Q173 107 178 96 Z" fill="#9fd4f5" stroke="#5a3222" stroke-width="2.2"/>
+  <!-- Hijab outer -->
+  <path d="M100 30 C52 30 34 72 34 114 C34 148 56 170 100 172 C144 170 166 148 166 114 C166 72 148 30 100 30 Z" fill="#d8aeb2" stroke="#5a3222" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Hijab neck fold -->
+  <path d="M55 154 C72 164 128 164 145 154 C142 168 124 175 100 175 C76 175 58 168 55 154 Z" fill="#c99da2" stroke="#5a3222" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Hijab highlight -->
+  <path d="M62 56 Q72 46 84 44" stroke="#f5e2e4" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <!-- Inner cap -->
+  <path d="M56 104 C56 64 76 52 100 52 C124 52 144 64 144 104 C132 78 68 78 56 104 Z" fill="#9e6f6f" stroke="#5a3222" stroke-width="3.5"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="112" rx="44" ry="40" fill="#fde2d2" stroke="#5a3222" stroke-width="4"/>
+  <!-- Star pin -->
+  <polygon points="50,69 54,77 63,78 56,84 58,93 50,88 42,93 44,84 37,78 46,77" fill="#f7c96b" stroke="#5a3222" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Worried eyebrows -->
+  <path d="M70 91 Q78 86 85 92" stroke="#5a3222" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <path d="M130 91 Q122 86 115 92" stroke="#5a3222" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <!-- Wide nervous eyes -->
+  <circle cx="78" cy="108" r="10.5" fill="#ffffff" stroke="#5a3222" stroke-width="3"/>
+  <circle cx="76" cy="108" r="5" fill="#5a3222"/>
+  <circle cx="74" cy="106" r="1.8" fill="#ffffff"/>
+  <circle cx="122" cy="108" r="10.5" fill="#ffffff" stroke="#5a3222" stroke-width="3"/>
+  <circle cx="120" cy="108" r="5" fill="#5a3222"/>
+  <circle cx="118" cy="106" r="1.8" fill="#ffffff"/>
+  <!-- Blush -->
+  <ellipse cx="67" cy="123" rx="7.5" ry="4.5" fill="#f49c96" opacity="0.75"/>
+  <ellipse cx="133" cy="123" rx="7.5" ry="4.5" fill="#f49c96" opacity="0.75"/>
+  <!-- Wavy anxious mouth -->
+  <path d="M86 133 Q91 128 96 133 Q100 138 104 133 Q109 128 114 133" stroke="#5a3222" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+</svg>

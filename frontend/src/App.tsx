@@ -4,7 +4,6 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AdminLayout } from './components/layout/AdminLayout';
 import { MemberLayout } from './components/layout/MemberLayout';
 import { PublicLayout } from './components/layout/PublicLayout';
-import { PlaceholderPage } from './components/ui/PlaceholderPage';
 import { AdminAmalansPage } from './features/admin/AdminAmalansPage';
 import { AdminArticlesPage } from './features/admin/AdminArticlesPage';
 import { AdminCoursesPage } from './features/admin/AdminCoursesPage';
@@ -22,6 +21,7 @@ import { CoursesPage } from './features/courses/CoursesPage';
 import { MyCoursesPage } from './features/courses/MyCoursesPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DoaPage } from './features/doa/DoaPage';
+import { KiblatPage } from './features/kiblat/KiblatPage';
 import { EventDetailPage } from './features/events/EventDetailPage';
 import { EventsPage } from './features/events/EventsPage';
 import { TicketsPage } from './features/events/TicketsPage';
@@ -46,15 +46,7 @@ export default function App() {
           <Route path="/quran" element={<QuranListPage />} />
           <Route path="/quran/:surahNumber" element={<QuranDetailPage />} />
           <Route path="/doa" element={<DoaPage />} />
-          <Route
-            path="/kiblat"
-            element={
-              <PlaceholderPage
-                title="Arah Kiblat"
-                description="Penentu arah kiblat akurat berbasis kota."
-              />
-            }
-          />
+          <Route path="/kiblat" element={<KiblatPage />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/:slug" element={<CourseDetailPage />} />
           <Route path="/events" element={<EventsPage />} />
@@ -69,7 +61,11 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<MemberLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/light-journey" element={<LightJourneyPage />} />
+            <Route path="/teman-langkah" element={<LightJourneyPage />} />
+            <Route
+              path="/light-journey"
+              element={<Navigate to="/teman-langkah" replace />}
+            />
             <Route path="/tadabbur" element={<TadabburPage />} />
             <Route path="/my-courses" element={<MyCoursesPage />} />
             <Route path="/my-articles" element={<MyArticlesPage />} />

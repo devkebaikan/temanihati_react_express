@@ -108,7 +108,12 @@ async function seedRani() {
       create: {
         userId: user.id,
         dateGregorian: dateObj,
-        mood: daysAgo % 2 === 0 ? KabarHatiMood.DEEPLY_PRESENT : KabarHatiMood.PRESENT,
+        mood:
+          daysAgo % 3 === 0
+            ? KabarHatiMood.HAPPY
+            : daysAgo % 3 === 1
+              ? KabarHatiMood.TIRED
+              : KabarHatiMood.ANXIOUS,
       },
       update: {},
     });
@@ -566,39 +571,48 @@ async function seedRani() {
     await prisma.moodQuote.createMany({
       data: [
         {
-          mood: KabarHatiMood.FAR,
+          mood: KabarHatiMood.HAPPY,
           motivationText:
-            "Tidak apa-apa jika hari ini hatimu terasa jauh dan berat. Allah Maha Mendekat kepada hamba yang tetap mengetuk pintu-Nya meski dengan langkah yang pelan.",
+            "Alhamdulillah atas rasa senang yang menghangatkan hatimu hari ini. Nikmatilah kebahagiaan ini dengan syukur dan bagikan kebaikannya kepada sekelilingmu.",
           hadithText:
-            "\"Jika hamba-Ku mendekat kepada-Ku sejengkal, niscaya Aku akan mendekat kepadanya sehasta. Dan jika ia datang kepada-Ku dengan berjalan, niscaya Aku akan datang kepadanya dengan berlari.\"",
-          hadithSource: "HR. Bukhari no. 7405 & Muslim no. 2675 (Hadits Qudsi)",
+            "\"Sesungguhnya jika kamu bersyukur, niscaya Aku akan menambah (nikmat) kepadamu.\"",
+          hadithSource: "QS. Ibrahim: 7",
           isActive: true,
         },
         {
-          mood: KabarHatiMood.SCATTERED,
+          mood: KabarHatiMood.SAD,
           motivationText:
-            "Saat pikiran bercabang dan fokus terasa buyar, tarik napas perlahan. Sederhanakan satu langkah kecil hari ini dan titipkan sisanya dalam penjagaan Allah.",
+            "Tidak apa-apa jika hari ini air matamu jatuh dan hatimu terasa berat. Allah mendengar setiap lirih doa yang bahkan tak sempat terucap.",
           hadithText:
-            "\"Sesungguhnya Allah mencintai seseorang yang apabila mengerjakan suatu pekerjaan, ia melakukannya dengan itqan (tekun dan tenang).\"",
-          hadithSource: "HR. Al-Baihaqi dalam Syu'abul Iman",
+            "\"Janganlah engkau bersedih, sesungguhnya Allah bersama kita.\"",
+          hadithSource: "QS. At-Taubah: 40",
           isActive: true,
         },
         {
-          mood: KabarHatiMood.PRESENT,
+          mood: KabarHatiMood.ANXIOUS,
           motivationText:
-            "Alhamdulillah atas hati yang mulai tenang dan hadir hari ini. Jaga ritme kebaikan kecil ini agar terus tumbuh menjadi keteguhan iman.",
+            "Tarik napas perlahan dan lepaskan kekhawatiran yang bukan kendalimu. Masa depanmu berada di tangan Allah yang Maha Mengatur dengan penuh kasih sayang.",
           hadithText:
-            "\"Amalan yang paling dicintai oleh Allah adalah amalan yang dilakukan secara konsisten (istiqamah) meskipun sedikit.\"",
-          hadithSource: "HR. Bukhari no. 6464 & Muslim no. 783",
+            "\"Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.\"",
+          hadithSource: "QS. Ar-Ra'd: 28",
           isActive: true,
         },
         {
-          mood: KabarHatiMood.DEEPLY_PRESENT,
+          mood: KabarHatiMood.ANGRY,
           motivationText:
-            "MasyaAllah, nikmatilah hangatnya kedekatan hati dengan Allah hari ini. Semoga ketenangan ini menjadi cahaya dan kebaikan bagi sekelilingmu.",
+            "Saat amarah menyala, jedalah sejenak dan lindungi hatimu dari penyesalan. Kekuatan sejati adalah kemampuan menahan diri dengan lembut.",
           hadithText:
-            "\"Barangsiapa yang ridha Allah sebagai Rabb-nya, Islam sebagai agamanya, dan Muhammad sebagai Rasul-Nya, maka ia telah merasakan manisnya iman.\"",
-          hadithSource: "HR. Muslim no. 34",
+            "\"Bukanlah orang kuat itu yang menang dalam bergulat, melainkan orang yang mampu mengendalikan dirinya ketika marah.\"",
+          hadithSource: "HR. Bukhari no. 6114 & Muslim no. 2609",
+          isActive: true,
+        },
+        {
+          mood: KabarHatiMood.TIRED,
+          motivationText:
+            "Wajar jika raga dan jiwamu merasa lelah setelah berjuang. Istirahatlah sejenak tanpa rasa bersalah; Allah tidak pernah membebanimu di luar kesanggupanmu.",
+          hadithText:
+            "\"Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.\"",
+          hadithSource: "QS. Al-Baqarah: 286",
           isActive: true,
         },
       ],

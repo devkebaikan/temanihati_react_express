@@ -81,7 +81,7 @@ export function TaakhiGroupPanel({ date }: TaakhiGroupPanelProps) {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-full bg-cta-gradient px-4 py-2 text-xs font-semibold text-white shadow-soft"
+              className="rounded-full bg-[#be416a] hover:bg-[#982d50] transition-colors px-4 py-2 text-xs font-semibold text-white shadow-soft"
             >
               Buat
             </button>
@@ -157,7 +157,7 @@ export function TaakhiGroupPanel({ date }: TaakhiGroupPanelProps) {
                       </div>
                       <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-rose-100">
                         <div
-                          className="h-full rounded-full bg-cta-gradient transition-all"
+                          className="h-full rounded-full bg-[#be416a] transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

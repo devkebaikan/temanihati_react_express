@@ -38,7 +38,7 @@ export function GenderOnboardingModal({ onSelect }: GenderOnboardingModalProps) 
           Boleh kenalan sebentar?
         </h2>
         <p className="mt-2 text-sm text-[#6c5260]">
-          Informasi ini membantu Light Journey menyesuaikan aturan ibadah harianmu,
+          Informasi ini membantu Teman Langkah menyesuaikan aturan ibadah harianmu,
           termasuk mode jeda otomatis saat haid/nifas.
         </p>
 
@@ -78,7 +78,7 @@ export function GenderOnboardingModal({ onSelect }: GenderOnboardingModalProps) 
           type="button"
           disabled={!selected || saving}
           onClick={handleConfirm}
-          className="mt-6 w-full rounded-full bg-cta-gradient px-5 py-3 text-sm font-semibold text-white shadow-soft hover:opacity-95 disabled:opacity-50 transition-opacity"
+          className="mt-6 w-full rounded-full bg-[#be416a] hover:bg-[#982d50] px-5 py-3 text-sm font-semibold text-white shadow-soft disabled:opacity-50 transition-colors"
         >
           {saving ? 'Menyimpan...' : 'Lanjut'}
         </button>

@@ -73,9 +73,9 @@ const programs = [
   {
     tag: 'Fitur',
     icon: HeartStraight,
-    title: 'Light Journey & Mood Circle',
+    title: 'Teman Langkah & Mood Circle',
     desc: 'Pantau amalan & kondisi hatimu serta temukan circle yang saling menguatkan.',
-    href: '/light-journey',
+    href: '/teman-langkah',
     color: '#c4824d',
   },
 ];
@@ -89,9 +89,9 @@ const spiritualTools = [
     badge: 'Tanpa daftar',
   },
   {
-    title: 'Light Journey',
+    title: 'Teman Langkah',
     desc: 'Pelacak amalan & rekap Hijriah',
-    to: '/light-journey',
+    to: '/teman-langkah',
     icon: Sparkle,
     badge: 'Member',
   },

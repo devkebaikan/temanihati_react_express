@@ -10,10 +10,11 @@ export type AmalanCategory =
   | 'HAFALAN';
 
 export type KabarHatiMood =
-  | 'FAR'
-  | 'SCATTERED'
-  | 'PRESENT'
-  | 'DEEPLY_PRESENT';
+  | 'HAPPY'
+  | 'SAD'
+  | 'ANXIOUS'
+  | 'ANGRY'
+  | 'TIRED';
 
 export interface AmalanItem {
   id: string;
@@ -82,15 +83,68 @@ export const CATEGORY_LABELS: Record<AmalanCategory, string> = {
   HAFALAN: 'Hafalan',
 };
 
-export const KABAR_HATI_OPTIONS: Array<{
+export interface MoodOptionMeta {
   id: KabarHatiMood;
   label: string;
-}> = [
-  { id: 'FAR', label: 'Terasa Jauh' },
-  { id: 'SCATTERED', label: 'Terpecah' },
-  { id: 'PRESENT', label: 'Hadir' },
-  { id: 'DEEPLY_PRESENT', label: 'Sangat Hadir' },
+  emoji: string;
+  iconUrl: string;
+  pillBg: string;
+  activeClass: string;
+  barColor: string;
+}
+
+export const KABAR_HATI_OPTIONS: MoodOptionMeta[] = [
+  {
+    id: 'HAPPY',
+    label: 'Senang',
+    emoji: '😊',
+    iconUrl: '/image/moods/happy.jpg',
+    pillBg: 'bg-amber-50',
+    activeClass: 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm',
+    barColor: 'bg-amber-400',
+  },
+  {
+    id: 'SAD',
+    label: 'Sedih',
+    emoji: '😢',
+    iconUrl: '/image/moods/sad.jpg',
+    pillBg: 'bg-sky-50',
+    activeClass: 'border-sky-400 bg-sky-50 text-sky-900 shadow-sm',
+    barColor: 'bg-sky-400',
+  },
+  {
+    id: 'ANXIOUS',
+    label: 'Cemas',
+    emoji: '😰',
+    iconUrl: '/image/moods/anxious.svg',
+    pillBg: 'bg-purple-50',
+    activeClass: 'border-purple-400 bg-purple-50 text-purple-900 shadow-sm',
+    barColor: 'bg-purple-400',
+  },
+  {
+    id: 'ANGRY',
+    label: 'Marah',
+    emoji: '😠',
+    iconUrl: '/image/moods/angry.svg',
+    pillBg: 'bg-rose-50',
+    activeClass: 'border-rose-400 bg-rose-50 text-rose-900 shadow-sm',
+    barColor: 'bg-rose-400',
+  },
+  {
+    id: 'TIRED',
+    label: 'Lelah',
+    emoji: '😴',
+    iconUrl: '/image/moods/tired.svg',
+    pillBg: 'bg-stone-100',
+    activeClass: 'border-stone-400 bg-stone-100 text-stone-800 shadow-sm',
+    barColor: 'bg-stone-400',
+  },
 ];
+
+export function getMoodMeta(mood: KabarHatiMood | null | undefined): MoodOptionMeta | null {
+  if (!mood) return null;
+  return KABAR_HATI_OPTIONS.find((m) => m.id === mood) ?? null;
+}
 
 export async function fetchDayOverview(date: string): Promise<DayOverview> {
   const res = await apiFetch<ApiResponse<DayOverview>>(
@@ -156,12 +210,16 @@ export async function endHaidApi(date: string) {
   });
 }
 
-export async function setKabarHatiApi(date: string, mood: KabarHatiMood) {
+export async function setKabarHatiApi(
+  date: string,
+  mood: KabarHatiMood,
+  source: 'dashboard' | 'light-journey' = 'dashboard',
+) {
   return apiFetch<ApiResponse<{ log: unknown; quote: MoodQuote | null }>>(
     '/light-journey/kabar-hati',
     {
       method: 'POST',
-      body: JSON.stringify({ date, mood }),
+      body: JSON.stringify({ date, mood, source }),
     },
   );
 }

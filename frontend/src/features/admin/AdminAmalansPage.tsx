@@ -45,7 +45,7 @@ export function AdminAmalansPage() {
   return (
     <div className="space-y-6">
       <section className="card bg-petal-soft">
-        <span className="section-label !mb-1">Light Journey Config</span>
+        <span className="section-label !mb-1">Teman Langkah Config</span>
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
           Template Amalan Bawaan
         </h1>

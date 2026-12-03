@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#ffffff"/>
+  <!-- Sleepy Zzz -->
+  <text x="156" y="64" font-family="sans-serif" font-weight="800" font-size="18" fill="#9c8aa6">z</text>
+  <text x="169" y="50" font-family="sans-serif" font-weight="800" font-size="14" fill="#b4a3bd">z</text>
+  <!-- Hijab outer -->
+  <path d="M100 30 C52 30 34 72 34 114 C34 148 56 170 100 172 C144 170 166 148 166 114 C166 72 148 30 100 30 Z" fill="#d8aeb2" stroke="#5a3222" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Hijab neck fold -->
+  <path d="M55 154 C72 164 128 164 145 154 C142 168 124 175 100 175 C76 175 58 168 55 154 Z" fill="#c99da2" stroke="#5a3222" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Hijab highlight -->
+  <path d="M62 56 Q72 46 84 44" stroke="#f5e2e4" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <!-- Inner cap -->
+  <path d="M56 104 C56 64 76 52 100 52 C124 52 144 64 144 104 C132 78 68 78 56 104 Z" fill="#9e6f6f" stroke="#5a3222" stroke-width="3.5"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="112" rx="44" ry="40" fill="#fde2d2" stroke="#5a3222" stroke-width="4"/>
+  <!-- Star pin -->
+  <polygon points="50,69 54,77 63,78 56,84 58,93 50,88 42,93 44,84 37,78 46,77" fill="#f7c96b" stroke="#5a3222" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Soft tired eyebrows -->
+  <path d="M70 95 Q78 93 85 96" stroke="#5a3222" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <path d="M130 95 Q122 93 115 96" stroke="#5a3222" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <!-- Closed sleepy eyes -->
+  <path d="M68 109 Q78 117 88 109" stroke="#5a3222" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M112 109 Q122 117 132 109" stroke="#5a3222" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- Blush -->
+  <ellipse cx="67" cy="123" rx="7.5" ry="4.5" fill="#f49c96" opacity="0.65"/>
+  <ellipse cx="133" cy="123" rx="7.5" ry="4.5" fill="#f49c96" opacity="0.65"/>
+  <!-- Tiny sigh mouth -->
+  <ellipse cx="100" cy="133" rx="5.5" ry="4" fill="#e58f8a" stroke="#5a3222" stroke-width="2.8"/>
+</svg>

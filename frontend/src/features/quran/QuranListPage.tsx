@@ -130,7 +130,7 @@ export function QuranListPage() {
             <button
               type="button"
               onClick={() => void refetch()}
-              className="mt-4 rounded-full bg-cta-gradient px-5 py-2 text-sm font-semibold text-white"
+              className="mt-4 rounded-full bg-[#be416a] hover:bg-[#982d50] transition-colors px-5 py-2 text-sm font-semibold text-white"
             >
               Coba Lagi
             </button>

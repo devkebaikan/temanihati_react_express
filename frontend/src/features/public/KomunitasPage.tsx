@@ -44,7 +44,7 @@ const programs = [
     id: 'mood-tracker',
     icon: ChartLineUp,
     tag: 'Fitur',
-    title: 'Mood Tracker Islami & Light Journey',
+    title: 'Mood Tracker Islami & Teman Langkah',
     desc: 'Pantau kondisi emosimu setiap hari. Kenali pola perasaanmu, identifikasi pemicunya, dan temukan strategi islami untuk menjaga keseimbangan jiwa.',
     features: [
       'Tracking harian',
@@ -53,7 +53,7 @@ const programs = [
       'Pengingat dzikir',
     ],
     color: '#be416a',
-    to: '/light-journey',
+    to: '/teman-langkah',
   },
   {
     id: 'journaling',
@@ -83,7 +83,7 @@ const programs = [
       'Anonimitas terjaga',
     ],
     color: '#be416a',
-    to: '/light-journey',
+    to: '/teman-langkah',
   },
   {
     id: 'konseling',
@@ -109,8 +109,7 @@ export function KomunitasPage() {
         aria-labelledby="community-heading"
         className="py-20 sm:py-28 text-center"
         style={{
-          background:
-            'radial-gradient(circle at 50% 20%, #f6ede9 0%, #faf6f4 70%)',
+          backgroundColor: '#f6ede9',
           borderBottom: '1px solid rgba(235, 217, 224, 0.6)',
         }}
       >
