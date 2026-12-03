@@ -14,6 +14,7 @@ import { articlesRouter } from "./modules/articles/articles.routes";
 import { coursesRouter } from "./modules/courses/courses.routes";
 import { doaRouter } from "./modules/doa/doa.routes";
 import { eventsRouter } from "./modules/events/events.routes";
+import { invoicesRouter } from "./modules/invoices/invoices.routes";
 import { lightJourneyRouter } from "./modules/light-journey/light-journey.routes";
 import { profileRouter } from "./modules/profile/profile.routes";
 import { tadabburRouter } from "./modules/tadabbur/tadabbur.routes";
@@ -51,6 +52,7 @@ export function createApp() {
   app.use("/api/v1/courses", coursesRouter);
   app.use("/api/v1/doa", doaRouter);
   app.use("/api/v1/events", eventsRouter);
+  app.use("/api/v1/invoices", invoicesRouter);
   app.use("/api/v1/upload", uploadRouter);
   app.use("/api/v1/light-journey", lightJourneyRouter);
   app.use("/api/v1/profile", profileRouter);

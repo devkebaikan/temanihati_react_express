@@ -1,10 +1,18 @@
 import crypto from "crypto";
-import { TicketStatus } from "@prisma/client";
+import {
+  InvoiceStatus,
+  InvoiceTargetType,
+  TicketStatus,
+} from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
 import type { RegisterEventInput } from "./events.schema";
 
-export async function listPublicEvents(params: { mode?: string; q?: string }) {
+export async function listPublicEvents(params: {
+  mode?: string;
+  q?: string;
+  limit?: number;
+}) {
   const where: Record<string, unknown> = {
     isPublished: true,
   };
@@ -25,6 +33,7 @@ export async function listPublicEvents(params: { mode?: string; q?: string }) {
   const events = await prisma.event.findMany({
     where,
     orderBy: { startDate: "asc" },
+    take: params.limit,
     include: {
       quotas: {
         include: {
@@ -65,7 +74,7 @@ export async function listPublicEvents(params: { mode?: string; q?: string }) {
   });
 }
 
-export async function getEventBySlug(slug: string) {
+export async function getEventBySlug(slug: string, userId?: string) {
   const ev = await prisma.event.findUnique({
     where: { slug },
     include: {
@@ -87,6 +96,53 @@ export async function getEventBySlug(slug: string) {
     throw new AppError("Kegiatan tidak ditemukan", 404);
   }
 
+  let userRegistration: {
+    ticketId: string;
+    ticketCode: string;
+    status: TicketStatus;
+    quotaId: string;
+    meetingPointName: string;
+    invoice: {
+      id: string;
+      invoiceCode: string;
+      status: InvoiceStatus;
+      amountIdr: number;
+    } | null;
+  } | null = null;
+
+  if (userId) {
+    const existingTicket = await prisma.eventTicket.findFirst({
+      where: {
+        eventId: ev.id,
+        status: { not: TicketStatus.CANCELLED },
+        OR: [{ ownerId: userId }, { buyerId: userId }],
+      },
+      orderBy: { createdAt: "desc" },
+      include: {
+        quota: { select: { meetingPointName: true } },
+        invoice: {
+          select: {
+            id: true,
+            invoiceCode: true,
+            status: true,
+            amountIdr: true,
+          },
+        },
+      },
+    });
+
+    if (existingTicket) {
+      userRegistration = {
+        ticketId: existingTicket.id,
+        ticketCode: existingTicket.ticketCode,
+        status: existingTicket.status,
+        quotaId: existingTicket.quotaId,
+        meetingPointName: existingTicket.quota.meetingPointName,
+        invoice: existingTicket.invoice ?? null,
+      };
+    }
+  }
+
   return {
     id: ev.id,
     title: ev.title,
@@ -97,6 +153,7 @@ export async function getEventBySlug(slug: string) {
     location: ev.location,
     startDate: ev.startDate,
     endDate: ev.endDate,
+    userRegistration,
     quotas: ev.quotas.map((q) => ({
       id: q.id,
       meetingPointName: q.meetingPointName,
@@ -123,6 +180,21 @@ export async function registerForEvent(
       throw new AppError("Kategori tiket atau kegiatan tidak ditemukan", 404);
     }
 
+    const existingTicket = await tx.eventTicket.findFirst({
+      where: {
+        eventId,
+        status: { not: TicketStatus.CANCELLED },
+        OR: [{ ownerId: userId }, { buyerId: userId }],
+      },
+    });
+
+    if (existingTicket) {
+      throw new AppError(
+        "Kamu sudah terdaftar pada kegiatan ini dan tidak dapat mendaftar dua kali",
+        400,
+      );
+    }
+
     const activeCount = await tx.eventTicket.count({
       where: {
         quotaId: quota.id,
@@ -134,6 +206,7 @@ export async function registerForEvent(
       throw new AppError("Kuota untuk kategori ini sudah penuh", 400);
     }
 
+    const isFree = quota.priceIdr === 0;
     const ticketCode = `TH-EVT-${crypto
       .randomBytes(3)
       .toString("hex")
@@ -146,9 +219,13 @@ export async function registerForEvent(
         buyerId: userId,
         ownerId: input.registerForSelf ? userId : null,
         participantName: input.participantName,
+        participantEmail: input.participantEmail,
         participantWhatsapp: input.participantWhatsapp,
+        participantCity: input.participantCity,
+        participantAge: input.participantAge,
+        notes: input.notes ?? null,
         ticketCode,
-        status: quota.priceIdr === 0 ? TicketStatus.PAID : TicketStatus.PENDING,
+        status: isFree ? TicketStatus.PAID : TicketStatus.PENDING,
       },
       include: {
         event: { select: { title: true, slug: true, startDate: true } },
@@ -156,7 +233,33 @@ export async function registerForEvent(
       },
     });
 
-    return ticket;
+    if (isFree) {
+      return { ticket, invoice: null, isFree: true };
+    }
+
+    const invoiceCode = `INV-EVT-${new Date().getFullYear()}-${crypto
+      .randomBytes(3)
+      .toString("hex")
+      .toUpperCase()}`;
+
+    const invoice = await tx.invoice.create({
+      data: {
+        invoiceCode,
+        userId,
+        targetType: InvoiceTargetType.EVENT,
+        eventId,
+        ticketId: ticket.id,
+        itemTitle: `${quota.event.title} (${quota.meetingPointName})`,
+        participantName: input.participantName,
+        participantEmail: input.participantEmail,
+        participantWhatsapp: input.participantWhatsapp,
+        amountIdr: quota.priceIdr,
+        status: InvoiceStatus.PENDING,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      },
+    });
+
+    return { ticket, invoice, isFree: false };
   });
 }
 
@@ -176,6 +279,15 @@ export async function listMyTickets(userId: string) {
           },
         },
         quota: { select: { meetingPointName: true, priceIdr: true } },
+        invoice: {
+          select: {
+            id: true,
+            invoiceCode: true,
+            status: true,
+            amountIdr: true,
+            paymentProofUrl: true,
+          },
+        },
       },
     }),
     prisma.eventTicket.findMany({
@@ -195,6 +307,15 @@ export async function listMyTickets(userId: string) {
           },
         },
         quota: { select: { meetingPointName: true, priceIdr: true } },
+        invoice: {
+          select: {
+            id: true,
+            invoiceCode: true,
+            status: true,
+            amountIdr: true,
+            paymentProofUrl: true,
+          },
+        },
       },
     }),
   ]);
@@ -220,19 +341,54 @@ export async function claimTicket(userId: string, ticketCode: string) {
   });
 }
 
-export async function simulateTicketPayment(userId: string, ticketId: string) {
-  const ticket = await prisma.eventTicket.findFirst({
-    where: { id: ticketId, buyerId: userId },
+export async function getPublicHomeModal() {
+  const modal = await prisma.homeEventModal.findUnique({
+    where: { key: "home_event_modal" },
+    include: {
+      event: {
+        include: {
+          quotas: {
+            include: {
+              _count: {
+                select: {
+                  tickets: {
+                    where: { status: { not: TicketStatus.CANCELLED } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   });
-  if (!ticket) {
-    throw new AppError("Tiket tidak ditemukan", 404);
-  }
-  if (ticket.status === TicketStatus.PAID) {
-    return ticket;
+
+  if (!modal || !modal.isActive || !modal.event || !modal.event.isPublished) {
+    return null;
   }
 
-  return prisma.eventTicket.update({
-    where: { id: ticketId },
-    data: { status: TicketStatus.PAID },
-  });
+  const ev = modal.event;
+  const totalMax = ev.quotas.reduce((s, q) => s + q.maxQuota, 0);
+  const totalBooked = ev.quotas.reduce((s, q) => s + q._count.tickets, 0);
+  const minPriceIdr =
+    ev.quotas.length > 0 ? Math.min(...ev.quotas.map((q) => q.priceIdr)) : 0;
+
+  return {
+    id: modal.id,
+    customBadge: modal.customBadge || "Sedang Berlangsung",
+    customCtaText: modal.customCtaText || "Lihat Detail & Daftar",
+    event: {
+      id: ev.id,
+      title: ev.title,
+      slug: ev.slug,
+      description: ev.description,
+      bannerUrl: ev.bannerUrl,
+      isOnline: ev.isOnline,
+      location: ev.location,
+      startDate: ev.startDate,
+      endDate: ev.endDate,
+      minPriceIdr,
+      remainingQuota: Math.max(0, totalMax - totalBooked),
+    },
+  };
 }

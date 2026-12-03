@@ -404,9 +404,9 @@ export function LightJourneyPage() {
                         Checklist Amalan ({overview.summary.completedCount}/
                         {overview.summary.totalRequired})
                       </h2>
-                      <span className="rounded-full bg-primary-50 border border-primary-200 px-2 py-0.5 text-[11px] font-semibold text-primary-600 tabular-nums">
+                      {/* <span className="rounded-full bg-primary-50 border border-primary-200 px-2 py-0.5 text-[11px] font-semibold text-primary-600 tabular-nums">
                         {progressPct}%
-                      </span>
+                      </span> */}
                     </div>
                     <p className="mt-0.5 text-xs text-surface-600">
                       Centang amalan wajib harianmu untuk menjaga konsistensi ibadah.

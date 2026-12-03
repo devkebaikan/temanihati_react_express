@@ -1,4 +1,9 @@
 import crypto from "crypto";
+import {
+  InvoiceStatus,
+  InvoiceTargetType,
+  TicketStatus,
+} from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
 import type { EnrollCourseInput } from "./courses.schema";
@@ -6,6 +11,7 @@ import type { EnrollCourseInput } from "./courses.schema";
 export async function listPublicCourses(params: {
   filter?: string;
   q?: string;
+  limit?: number;
 }) {
   const where: Record<string, unknown> = {
     isPublished: true,
@@ -27,11 +33,13 @@ export async function listPublicCourses(params: {
   const courses = await prisma.course.findMany({
     where,
     orderBy: { createdAt: "desc" },
+    take: params.limit,
     include: {
       lessons: {
         select: {
           id: true,
           durationMinutes: true,
+          materialType: true,
         },
       },
     },
@@ -67,6 +75,14 @@ export async function getCourseBySlug(slug: string, userId?: string) {
   }
 
   let isEnrolled = false;
+  let enrollmentStatus: TicketStatus | null = null;
+  let invoice: {
+    id: string;
+    invoiceCode: string;
+    status: InvoiceStatus;
+    amountIdr: number;
+    paymentProofUrl: string | null;
+  } | null = null;
   let completedLessonIds = new Set<string>();
   let certificate: { certificateCode: string; issuedAt: Date } | null = null;
 
@@ -74,6 +90,17 @@ export async function getCourseBySlug(slug: string, userId?: string) {
     const [enrollment, progresses, cert] = await Promise.all([
       prisma.enrollment.findUnique({
         where: { userId_courseId: { userId, courseId: course.id } },
+        include: {
+          invoice: {
+            select: {
+              id: true,
+              invoiceCode: true,
+              status: true,
+              amountIdr: true,
+              paymentProofUrl: true,
+            },
+          },
+        },
       }),
       prisma.lessonProgress.findMany({
         where: {
@@ -89,23 +116,30 @@ export async function getCourseBySlug(slug: string, userId?: string) {
       }),
     ]);
 
-    isEnrolled = Boolean(enrollment);
+    if (enrollment) {
+      enrollmentStatus = enrollment.status;
+      isEnrolled = enrollment.status === TicketStatus.PAID;
+      invoice = enrollment.invoice ?? null;
+    }
     completedLessonIds = new Set(progresses.map((p) => p.lessonId));
     certificate = cert;
   }
 
   const lessons = course.lessons.map((l) => {
     const canView = isEnrolled || l.isFreePreview;
+    const resolvedUrl = l.materialUrl || l.videoUrl || null;
     return {
       id: l.id,
       title: l.title,
+      materialType: l.materialType,
       durationMinutes: l.durationMinutes,
       sortOrder: l.sortOrder,
       isFreePreview: l.isFreePreview,
       isLocked: !canView,
       isCompleted: completedLessonIds.has(l.id),
       content: canView ? l.content : null,
-      videoUrl: canView ? l.videoUrl : null,
+      materialUrl: canView ? resolvedUrl : null,
+      videoUrl: canView ? resolvedUrl : null,
     };
   });
 
@@ -117,6 +151,8 @@ export async function getCourseBySlug(slug: string, userId?: string) {
     thumbnailUrl: course.thumbnailUrl,
     priceIdr: course.priceIdr,
     isEnrolled,
+    enrollmentStatus,
+    invoice,
     certificate,
     lessons,
   };
@@ -125,34 +161,109 @@ export async function getCourseBySlug(slug: string, userId?: string) {
 export async function enrollInCourse(
   userId: string,
   courseId: string,
-  _input: EnrollCourseInput,
+  input: EnrollCourseInput,
 ) {
-  const course = await prisma.course.findUnique({
-    where: { id: courseId },
-  });
-
-  if (!course || !course.isPublished) {
-    throw new AppError("Kelas tidak ditemukan", 404);
-  }
-
-  const existing = await prisma.enrollment.findUnique({
-    where: { userId_courseId: { userId, courseId } },
-  });
-  if (existing) {
-    return { enrollment: existing };
-  }
-
-  if (course.priceIdr === 0) {
-    const enrollment = await prisma.enrollment.create({
-      data: { userId, courseId },
+  return prisma.$transaction(async (tx) => {
+    const course = await tx.course.findUnique({
+      where: { id: courseId },
     });
-    return { enrollment };
-  }
 
-  throw new AppError(
-    "Kelas berbayar membutuhkan pembayaran melalui admin",
-    400,
-  );
+    if (!course || !course.isPublished) {
+      throw new AppError("Kelas tidak ditemukan", 404);
+    }
+
+    const existing = await tx.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+      include: { invoice: true },
+    });
+
+    if (existing && existing.status === TicketStatus.PAID) {
+      return {
+        alreadyEnrolled: true,
+        enrollment: existing,
+        invoice: existing.invoice,
+      };
+    }
+
+    if (
+      existing &&
+      existing.status === TicketStatus.PENDING &&
+      existing.invoice &&
+      existing.invoice.status !== InvoiceStatus.CANCELLED
+    ) {
+      return {
+        alreadyEnrolled: false,
+        enrollment: existing,
+        invoice: existing.invoice,
+      };
+    }
+
+    const isFree = course.priceIdr === 0;
+    const nextStatus = isFree ? TicketStatus.PAID : TicketStatus.PENDING;
+
+    const enrollment = existing
+      ? await tx.enrollment.update({
+          where: { id: existing.id },
+          data: {
+            participantName: input.participantName,
+            participantEmail: input.participantEmail,
+            participantWhatsapp: input.participantWhatsapp,
+            participantCity: input.participantCity,
+            participantAge: input.participantAge,
+            notes: input.notes ?? null,
+            status: nextStatus,
+          },
+        })
+      : await tx.enrollment.create({
+          data: {
+            userId,
+            courseId,
+            participantName: input.participantName,
+            participantEmail: input.participantEmail,
+            participantWhatsapp: input.participantWhatsapp,
+            participantCity: input.participantCity,
+            participantAge: input.participantAge,
+            notes: input.notes ?? null,
+            status: nextStatus,
+          },
+        });
+
+    if (isFree) {
+      return {
+        alreadyEnrolled: true,
+        enrollment,
+        invoice: null,
+      };
+    }
+
+    const invoiceCode = `INV-CLS-${new Date().getFullYear()}-${crypto
+      .randomBytes(3)
+      .toString("hex")
+      .toUpperCase()}`;
+
+    const invoice = await tx.invoice.create({
+      data: {
+        invoiceCode,
+        userId,
+        targetType: InvoiceTargetType.COURSE,
+        courseId: course.id,
+        enrollmentId: enrollment.id,
+        itemTitle: course.title,
+        participantName: input.participantName,
+        participantEmail: input.participantEmail,
+        participantWhatsapp: input.participantWhatsapp,
+        amountIdr: course.priceIdr,
+        status: InvoiceStatus.PENDING,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      },
+    });
+
+    return {
+      alreadyEnrolled: false,
+      enrollment,
+      invoice,
+    };
+  });
 }
 
 export async function completeLesson(userId: string, lessonId: string) {
@@ -175,8 +286,8 @@ export async function completeLesson(userId: string, lessonId: string) {
     where: { userId_courseId: { userId, courseId: lesson.courseId } },
   });
 
-  if (!enrollment) {
-    throw new AppError("Kamu belum terdaftar di kelas ini", 403);
+  if (!enrollment || enrollment.status !== TicketStatus.PAID) {
+    throw new AppError("Kamu belum terdaftar aktif di kelas ini", 403);
   }
 
   await prisma.lessonProgress.upsert({
@@ -234,7 +345,7 @@ export async function listMyCourses(userId: string) {
   const [enrollments, progresses, certificates, settings, todayCompletedCount] =
     await Promise.all([
       prisma.enrollment.findMany({
-        where: { userId },
+        where: { userId, status: TicketStatus.PAID },
         orderBy: { enrolledAt: "desc" },
         include: {
           course: {

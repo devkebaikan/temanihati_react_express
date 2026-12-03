@@ -29,13 +29,27 @@ import {
   handleCreateMoodQuote,
   handleUpdateMoodQuote,
   handleDeleteMoodQuote,
+  handleGetArticleById,
+  handleUpdateOfficialArticle,
+  handleGetCourseById,
+  handleListCourseEnrollments,
+  handleUpdateLesson,
+  handleGetEventById,
+  handleListAdminInvoices,
+  handleVerifyInvoice,
+  handleGetHomeModal,
+  handleUpdateHomeModal,
 } from "./admin.controller";
+import { verifyInvoiceSchema } from "../invoices/invoices.schema";
 import {
   createTemplateSchema,
   updateUserRoleSchema,
 } from "./admin-users.service";
 import { moodQuoteSchema } from "./admin-moods.service";
-import { createOfficialArticleSchema } from "./admin.service";
+import {
+  adminHomeModalSchema,
+  createOfficialArticleSchema,
+} from "./admin.service";
 import {
   adminCourseSchema,
   adminEventSchema,
@@ -130,3 +144,39 @@ adminRouter.patch(
   handleUpdateMoodQuote,
 );
 adminRouter.delete("/mood-quotes/:id", handleDeleteMoodQuote);
+
+// Article detail/edit
+adminRouter.get("/articles/:id", handleGetArticleById);
+adminRouter.patch(
+  "/articles/:id",
+  validateBody(createOfficialArticleSchema.partial()),
+  handleUpdateOfficialArticle,
+);
+
+// Course detail, enrollments, lesson update
+adminRouter.get("/courses/:id", handleGetCourseById);
+adminRouter.get("/courses/:id/enrollments", handleListCourseEnrollments);
+adminRouter.patch(
+  "/courses/lessons/:lessonId",
+  validateBody(adminLessonSchema),
+  handleUpdateLesson,
+);
+
+// Event detail
+adminRouter.get("/events/:id", handleGetEventById);
+
+// Invoices / Payment Verification
+adminRouter.get("/invoices", handleListAdminInvoices);
+adminRouter.patch(
+  "/invoices/:id/verify",
+  validateBody(verifyInvoiceSchema),
+  handleVerifyInvoice,
+);
+
+// Home Event Modal Setting
+adminRouter.get("/home-modal", handleGetHomeModal);
+adminRouter.put(
+  "/home-modal",
+  validateBody(adminHomeModalSchema),
+  handleUpdateHomeModal,
+);

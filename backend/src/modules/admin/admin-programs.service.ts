@@ -1,7 +1,8 @@
-import { TicketStatus } from "@prisma/client";
+import { LessonMaterialType, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middlewares/error.middleware";
+import { isGoogleDriveUrl, isYouTubeUrl } from "../../utils/media-url";
 
 const imageUrlSchema = z
   .string()
@@ -26,14 +27,42 @@ export const adminCourseSchema = z.object({
   isPublished: z.boolean().default(false),
 });
 
-export const adminLessonSchema = z.object({
-  title: z.string().trim().min(3, "Judul materi minimal 3 karakter").max(160),
-  content: z.string().trim().max(20000).optional().nullable(),
-  videoUrl: z.string().trim().max(300).optional().nullable(),
-  durationMinutes: z.coerce.number().int().min(0).default(15),
-  sortOrder: z.coerce.number().int().min(1).default(1),
-  isFreePreview: z.boolean().default(false),
-});
+export const adminLessonSchema = z
+  .object({
+    title: z.string().trim().min(3, "Judul materi minimal 3 karakter").max(160),
+    content: z.string().trim().max(20000).optional().nullable(),
+    materialType: z.nativeEnum(LessonMaterialType).default(LessonMaterialType.VIDEO),
+    materialUrl: z
+      .string()
+      .trim()
+      .min(1, "URL materi wajib diisi")
+      .max(500),
+    durationMinutes: z.coerce.number().int().min(0).default(15),
+    sortOrder: z.coerce.number().int().min(1).default(1),
+    isFreePreview: z.boolean().default(false),
+  })
+  .superRefine((val, ctx) => {
+    if (
+      val.materialType === LessonMaterialType.VIDEO &&
+      !isYouTubeUrl(val.materialUrl)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["materialUrl"],
+        message: "Materi Video hanya boleh menggunakan URL YouTube",
+      });
+    }
+    if (
+      val.materialType === LessonMaterialType.PDF &&
+      !isGoogleDriveUrl(val.materialUrl)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["materialUrl"],
+        message: "Materi PDF hanya boleh menggunakan URL Google Drive",
+      });
+    }
+  });
 
 export const adminEventSchema = z.object({
   title: z.string().trim().min(3, "Judul kegiatan minimal 3 karakter").max(160),
@@ -108,6 +137,31 @@ export async function listAdminCourses() {
   });
 }
 
+export async function getAdminCourseById(id: string) {
+  const course = await prisma.course.findUnique({
+    where: { id },
+    include: {
+      lessons: { orderBy: { sortOrder: "asc" } },
+      _count: {
+        select: { enrollments: true, certificates: true },
+      },
+    },
+  });
+  if (!course) throw new AppError("Kelas tidak ditemukan", 404);
+  return course;
+}
+
+export async function listCourseEnrollmentsForAdmin(courseId: string) {
+  return prisma.enrollment.findMany({
+    where: { courseId },
+    orderBy: { enrolledAt: "desc" },
+    include: {
+      user: { select: { email: true } },
+      invoice: { select: { id: true, invoiceCode: true, status: true } },
+    },
+  });
+}
+
 export async function createAdminCourse(raw: z.infer<typeof adminCourseSchema>) {
   const input = adminCourseSchema.parse(raw);
   const slug = await uniqueCourseSlug(slugify(input.slug || input.title));
@@ -165,7 +219,40 @@ export async function createAdminLesson(
       courseId,
       title: input.title,
       content: input.content || null,
-      videoUrl: input.videoUrl || null,
+      materialType: input.materialType,
+      materialUrl: input.materialUrl,
+      videoUrl:
+        input.materialType === LessonMaterialType.VIDEO
+          ? input.materialUrl
+          : null,
+      durationMinutes: input.durationMinutes,
+      sortOrder: input.sortOrder,
+      isFreePreview: input.isFreePreview,
+    },
+  });
+}
+
+export async function updateAdminLesson(
+  lessonId: string,
+  raw: z.infer<typeof adminLessonSchema>,
+) {
+  const existing = await prisma.courseLesson.findUnique({
+    where: { id: lessonId },
+  });
+  if (!existing) throw new AppError("Materi tidak ditemukan", 404);
+
+  const input = adminLessonSchema.parse(raw);
+  return prisma.courseLesson.update({
+    where: { id: lessonId },
+    data: {
+      title: input.title,
+      content: input.content || null,
+      materialType: input.materialType,
+      materialUrl: input.materialUrl,
+      videoUrl:
+        input.materialType === LessonMaterialType.VIDEO
+          ? input.materialUrl
+          : null,
       durationMinutes: input.durationMinutes,
       sortOrder: input.sortOrder,
       isFreePreview: input.isFreePreview,
@@ -197,6 +284,26 @@ export async function listAdminEvents() {
       _count: { select: { tickets: true } },
     },
   });
+}
+
+export async function getAdminEventById(id: string) {
+  const ev = await prisma.event.findUnique({
+    where: { id },
+    include: {
+      quotas: {
+        include: {
+          _count: {
+            select: {
+              tickets: { where: { status: { not: TicketStatus.CANCELLED } } },
+            },
+          },
+        },
+      },
+      _count: { select: { tickets: true } },
+    },
+  });
+  if (!ev) throw new AppError("Kegiatan tidak ditemukan", 404);
+  return ev;
 }
 
 export async function createAdminEvent(raw: z.infer<typeof adminEventSchema>) {

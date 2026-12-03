@@ -8,6 +8,8 @@ import {
   GraduationCap,
   Heart,
   House,
+  Megaphone,
+  Receipt,
   ShieldCheck,
   SignOut,
   Sparkle,
@@ -20,9 +22,11 @@ import { useAuthStore } from '../../stores/authStore';
 
 const adminNav = [
   { to: '/temanimin', label: 'Ringkasan', icon: ChartPieSlice, end: true },
-  { to: '/temanimin/articles', label: 'Moderasi Artikel', icon: Article },
+  { to: '/temanimin/invoices', label: 'Invoice & Bayar', icon: Receipt },
   { to: '/temanimin/courses', label: 'Kelas & Materi', icon: GraduationCap },
   { to: '/temanimin/events', label: 'Kegiatan & Peserta', icon: CalendarBlank },
+  { to: '/temanimin/articles', label: 'Artikel & Moderasi', icon: Article },
+  { to: '/temanimin/home-modal', label: 'Modal Beranda', icon: Megaphone },
   { to: '/temanimin/users', label: 'Member', icon: Users },
   { to: '/temanimin/amalans', label: 'Template Amalan', icon: Sparkle },
   { to: '/temanimin/moods', label: 'Mood & Motivasi', icon: Heart },

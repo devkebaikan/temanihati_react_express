@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   claimTicketApi,
-  confirmTicketPaymentApi,
   fetchMyTickets,
 } from './eventsApi';
 
@@ -31,14 +30,6 @@ export function TicketsPage() {
       void queryClient.invalidateQueries({ queryKey: ['events', 'tickets'] });
     },
     onError: (err: Error) => setFeedback(err.message),
-  });
-
-  const payMutation = useMutation({
-    mutationFn: (ticketId: string) => confirmTicketPaymentApi(ticketId),
-    onSuccess: () => {
-      setFeedback('Pembayaran QRIS (Simulasi) berhasil dikonfirmasi!');
-      void queryClient.invalidateQueries({ queryKey: ['events', 'tickets'] });
-    },
   });
 
   if (isLoading || !data) {
@@ -147,14 +138,13 @@ export function TicketsPage() {
                   </span>
                 </p>
 
-                {t.status === 'PENDING' && (
-                  <button
-                    type="button"
-                    onClick={() => payMutation.mutate(t.id)}
-                    className="btn-primary text-xs px-4 py-2"
+                {t.status === 'PENDING' && t.invoice && (
+                  <Link
+                    to={`/invoices/${t.invoice.id}`}
+                    className="btn-primary inline-flex text-xs px-4 py-2"
                   >
-                    Bayar QRIS (Simulasi)
-                  </button>
+                    Lihat Invoice & Unggah Bukti
+                  </Link>
                 )}
               </div>
             ))}

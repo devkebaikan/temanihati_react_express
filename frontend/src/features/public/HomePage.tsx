@@ -2,19 +2,26 @@ import {
   ArrowRight,
   BookOpen,
   BookOpenText,
+  CalendarBlank,
   CalendarHeart,
   Compass,
   GraduationCap,
   HandsClapping,
   HandsPraying,
   HeartStraight,
+  MapPin,
   Notebook,
   Quotes,
   Sparkle,
   Star,
   UsersThree,
+  X,
 } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { fetchPublicCourses } from '../courses/coursesApi';
+import { fetchPublicEvents, fetchPublicHomeModal } from '../events/eventsApi';
 
 const partners = [
   'badar',
@@ -151,9 +158,127 @@ const testimonials = [
 export function HomePage() {
   const doubledPartners = [...partners, ...partners];
   const doubledTestimonials = [...testimonials, ...testimonials];
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const { data: homeModal } = useQuery({
+    queryKey: ['public', 'home-modal'],
+    queryFn: fetchPublicHomeModal,
+  });
+
+  const { data: featuredCourses = [] } = useQuery({
+    queryKey: ['public', 'home-courses'],
+    queryFn: () => fetchPublicCourses({}),
+  });
+
+  const { data: featuredEvents = [] } = useQuery({
+    queryKey: ['public', 'home-events'],
+    queryFn: () => fetchPublicEvents({}),
+  });
+
+  useEffect(() => {
+    if (homeModal) {
+      const key = `th_home_modal_dismissed_${homeModal.id}_${homeModal.event.id}`;
+      if (!sessionStorage.getItem(key)) {
+        setModalOpen(true);
+      }
+    }
+  }, [homeModal]);
+
+  function handleDismissModal() {
+    if (homeModal) {
+      const key = `th_home_modal_dismissed_${homeModal.id}_${homeModal.event.id}`;
+      sessionStorage.setItem(key, '1');
+    }
+    setModalOpen(false);
+  }
 
   return (
     <div>
+      {/* Ongoing Event Modal */}
+      {modalOpen && homeModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl border border-rose-100">
+            <button
+              type="button"
+              onClick={handleDismissModal}
+              aria-label="Tutup modal"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#2b1722] shadow hover:bg-rose-50"
+            >
+              <X size={18} weight="bold" />
+            </button>
+
+            {homeModal.event.bannerUrl && (
+              <img
+                src={homeModal.event.bannerUrl}
+                alt={homeModal.event.title}
+                className="h-48 w-full object-cover"
+              />
+            )}
+
+            <div className="p-6 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="section-label !mb-0">
+                  {homeModal.customBadge}
+                </span>
+                <span className="tag !text-xs">
+                  {homeModal.event.minPriceIdr === 0
+                    ? 'Gratis'
+                    : `Mulai Rp ${homeModal.event.minPriceIdr.toLocaleString('id-ID')}`}
+                </span>
+              </div>
+
+              <h2 className="font-display text-2xl font-semibold text-[#2b1722]">
+                {homeModal.event.title}
+              </h2>
+
+              <div className="flex flex-wrap gap-3 text-xs text-[#6c5260]">
+                <span className="inline-flex items-center gap-1">
+                  <CalendarBlank size={14} className="text-rose-500" />
+                  {new Date(homeModal.event.startDate).toLocaleDateString(
+                    'id-ID',
+                    {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    },
+                  )}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={14} className="text-rose-500" />
+                  {homeModal.event.location ||
+                    (homeModal.event.isOnline ? 'Online' : 'Offline')}
+                </span>
+              </div>
+
+              <p className="text-sm text-[#6c5260] line-clamp-3">
+                {homeModal.event.description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to={`/events/${homeModal.event.slug}`}
+                  onClick={handleDismissModal}
+                  className="btn-primary flex-1 justify-center"
+                >
+                  {homeModal.customCtaText}
+                  <ArrowRight size={16} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleDismissModal}
+                  className="btn-secondary"
+                >
+                  Nanti Saja
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {/* 1. Hero — TemaniHati Editorial */}
       <section
         aria-labelledby="hero-heading"
@@ -462,46 +587,222 @@ export function HomePage() {
             ))}
           </ul>
 
-          {/* Utilitas Ibadah & Fitur Interaktif */}
-          <div className="mt-14 pt-12 border-t border-[#ebd9e0]/70">
-            <div className="text-center max-w-lg mx-auto mb-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#be416a]">
-                Ruang Ibadah Harian
-              </p>
-              <h3 className="mt-1 font-display text-2xl font-semibold text-[#2b1722]">
-                Akses Cepat Utilitas Spiritual
-              </h3>
+          {/* Utilitas Ibadah & Fitur Interaktif (Redesigned) */}
+          <div className="mt-16 pt-14 border-t border-[#ebd9e0]/70">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#be416a]">
+                  Ruang Ibadah Harian
+                </p>
+                <h3 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
+                  Fitur Unggulan untuk Menemani Ibadahmu
+                </h3>
+                <p className="mt-1.5 text-sm text-[#6c5260] max-w-xl">
+                  Semua kebutuhan ibadah harian muslimah dalam satu ruang yang
+                  tenang, praktis, dan terintegrasi.
+                </p>
+              </div>
+              <Link
+                to="/teman-langkah"
+                className="btn-primary self-start md:self-auto text-xs"
+              >
+                <Sparkle size={15} weight="fill" />
+                Jelajahi Teman Langkah
+              </Link>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {spiritualTools.map((tool) => {
-                const Icon = tool.icon;
-                return (
-                  <Link
-                    key={tool.to}
-                    to={tool.to}
-                    className="card card-hover !p-5 flex items-center gap-4 group"
-                  >
-                    <span className="feature-icon !w-11 !h-11 !rounded-xl">
-                      <Icon size={20} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-display text-base font-semibold text-[#2b1722] group-hover:text-[#be416a] transition-colors">
-                          {tool.title}
-                        </p>
-                        <span className="tag !text-[10px] !px-2 !py-0.5">
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* Spotlight Card: Teman Langkah */}
+              <Link
+                to="/teman-langkah"
+                className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#4f1e35] to-[#2b101d] p-7 text-white flex flex-col justify-between gap-6 shadow-md group hover:shadow-lg transition"
+              >
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-rose-100">
+                    <Sparkle size={14} weight="fill" /> Fitur Utama
+                  </span>
+                  <h4 className="font-display text-2xl font-semibold text-white">
+                    Teman Langkah & Kabar Hati
+                  </h4>
+                  <p className="text-sm leading-relaxed text-rose-100/85">
+                    Catat amalan shalat, tilawah, dzikir, mode haid ramah
+                    muslimah, dan pantau suasana hatimu setiap hari lengkap
+                    dengan kalender Hijriah.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-rose-200 group-hover:text-white">
+                  Buka Ruang Teman Langkah
+                  <ArrowRight
+                    size={16}
+                    weight="bold"
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </span>
+              </Link>
+
+              {/* Tools Grid */}
+              <div className="lg:col-span-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {spiritualTools.slice(0, 4).map((tool) => {
+                  const Icon = tool.icon;
+                  return (
+                    <Link
+                      key={tool.to}
+                      to={tool.to}
+                      className="card card-hover !p-5 flex flex-col justify-between gap-4 group"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="feature-icon !w-11 !h-11 !rounded-xl">
+                          <Icon size={20} weight="duotone" />
+                        </span>
+                        <span className="tag !text-[10px] !px-2.5 !py-0.5">
                           {tool.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#6c5260] truncate mt-0.5">
-                        {tool.desc}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
+                      <div>
+                        <p className="font-display text-lg font-semibold text-[#2b1722] group-hover:text-[#be416a] transition-colors">
+                          {tool.title}
+                        </p>
+                        <p className="text-xs text-[#6c5260] mt-1 leading-relaxed">
+                          {tool.desc}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
+
+          {/* Preview Kelas & Event Terbaru */}
+          {(featuredCourses.length > 0 || featuredEvents.length > 0) && (
+            <div className="mt-16 pt-14 border-t border-[#ebd9e0]/70 space-y-10">
+              {featuredEvents.length > 0 && (
+                <div className="space-y-5">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <span className="section-label !mb-1">Agenda Kegiatan</span>
+                      <h3 className="font-display text-2xl font-semibold text-[#2b1722]">
+                        Event & Gathering Terdekat
+                      </h3>
+                    </div>
+                    <Link
+                      to="/events"
+                      className="text-sm font-semibold text-[#be416a] hover:underline inline-flex items-center gap-1"
+                    >
+                      Semua Event <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    {featuredEvents.slice(0, 3).map((ev) => (
+                      <Link
+                        key={ev.id}
+                        to={`/events/${ev.slug}`}
+                        className="card card-hover !p-0 overflow-hidden flex flex-col"
+                      >
+                        {ev.bannerUrl && (
+                          <img
+                            src={ev.bannerUrl}
+                            alt={ev.title}
+                            className="h-40 w-full object-cover"
+                          />
+                        )}
+                        <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="tag !text-[11px]">
+                                {ev.isOnline ? 'Online' : 'Offline'}
+                              </span>
+                              <span className="font-semibold text-[#be416a]">
+                                {ev.minPriceIdr === 0
+                                  ? 'Gratis'
+                                  : `Rp ${ev.minPriceIdr.toLocaleString('id-ID')}`}
+                              </span>
+                            </div>
+                            <h4 className="font-display text-lg font-semibold text-[#2b1722] line-clamp-2">
+                              {ev.title}
+                            </h4>
+                            <p className="text-xs text-[#6c5260] flex items-center gap-1.5">
+                              <CalendarBlank size={14} className="text-rose-500" />
+                              {new Date(ev.startDate).toLocaleDateString(
+                                'id-ID',
+                                {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                },
+                              )}
+                            </p>
+                          </div>
+                          <span className="text-xs font-semibold text-[#743e5c] inline-flex items-center gap-1">
+                            Lihat Detail & Daftar <ArrowRight size={13} />
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {featuredCourses.length > 0 && (
+                <div className="space-y-5">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <span className="section-label !mb-1">Pembinaan</span>
+                      <h3 className="font-display text-2xl font-semibold text-[#2b1722]">
+                        Kelas Pilihan Muslimah
+                      </h3>
+                    </div>
+                    <Link
+                      to="/courses"
+                      className="text-sm font-semibold text-[#be416a] hover:underline inline-flex items-center gap-1"
+                    >
+                      Semua Kelas <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    {featuredCourses.slice(0, 3).map((course) => (
+                      <Link
+                        key={course.id}
+                        to={`/courses/${course.slug}`}
+                        className="card card-hover !p-0 overflow-hidden flex flex-col"
+                      >
+                        {course.thumbnailUrl && (
+                          <img
+                            src={course.thumbnailUrl}
+                            alt={course.title}
+                            className="h-40 w-full object-cover"
+                          />
+                        )}
+                        <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="tag !text-[11px]">
+                                {course.lessonCount} Materi
+                              </span>
+                              <span className="font-semibold text-[#be416a]">
+                                {course.priceIdr === 0
+                                  ? 'Gratis'
+                                  : `Rp ${course.priceIdr.toLocaleString('id-ID')}`}
+                              </span>
+                            </div>
+                            <h4 className="font-display text-lg font-semibold text-[#2b1722] line-clamp-2">
+                              {course.title}
+                            </h4>
+                            <p className="text-xs text-[#6c5260] line-clamp-2">
+                              {course.description}
+                            </p>
+                          </div>
+                          <span className="text-xs font-semibold text-[#743e5c] inline-flex items-center gap-1">
+                            Pelajari Kelas <ArrowRight size={13} />
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

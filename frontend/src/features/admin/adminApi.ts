@@ -12,7 +12,17 @@ export interface AdminStatsData {
     totalEvents: number;
     paidTickets: number;
     pendingTickets: number;
+    waitingVerificationInvoices: number;
+    pendingInvoices: number;
+    totalRevenueIdr: number;
   };
+  monthlyChart: Array<{
+    key: string;
+    label: string;
+    enrollments: number;
+    tickets: number;
+    revenueIdr: number;
+  }>;
   recentPendingArticles: Array<{
     id: string;
     title: string;
@@ -21,6 +31,26 @@ export interface AdminStatsData {
       email: string;
       profile: { fullName: string } | null;
     };
+  }>;
+  recentInvoices: Array<{
+    id: string;
+    invoiceCode: string;
+    targetType: 'COURSE' | 'EVENT';
+    itemTitle: string;
+    participantName: string;
+    amountIdr: number;
+    status: string;
+    createdAt: string;
+  }>;
+  upcomingEvents: Array<{
+    id: string;
+    title: string;
+    startDate: string;
+    isOnline: boolean;
+    isPublished: boolean;
+    maxQuota: number;
+    booked: number;
+    remainingQuota: number;
   }>;
 }
 
@@ -97,6 +127,8 @@ export interface AdminLessonItem {
   id: string;
   title: string;
   content: string | null;
+  materialType: 'VIDEO' | 'PDF';
+  materialUrl: string | null;
   videoUrl: string | null;
   durationMinutes: number;
   sortOrder: number;
@@ -129,7 +161,7 @@ export async function createAdminCourseApi(payload: {
   priceIdr: number;
   isPublished: boolean;
 }) {
-  return apiFetch('/admin/courses', {
+  return apiFetch<ApiResponse<{ course: AdminCourseItem }>>('/admin/courses', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -159,7 +191,9 @@ export async function createAdminLessonApi(
   courseId: string,
   payload: {
     title: string;
-    content?: string;
+    content?: string | null;
+    materialType: 'VIDEO' | 'PDF';
+    materialUrl: string;
     durationMinutes: number;
     sortOrder: number;
     isFreePreview: boolean;
@@ -430,4 +464,194 @@ export async function updateAdminMoodQuoteApi(
 
 export async function deleteAdminMoodQuoteApi(id: string) {
   return apiFetch(`/admin/mood-quotes/${id}`, { method: 'DELETE' });
+}
+
+// ==========================================
+// DEDICATED EDIT/DETAIL, INVOICES & HOME MODAL
+// ==========================================
+
+export async function fetchAdminCourseById(id: string): Promise<AdminCourseItem> {
+  const res = await apiFetch<ApiResponse<{ course: AdminCourseItem }>>(
+    `/admin/courses/${id}`,
+  );
+  return res.data.course;
+}
+
+export async function updateAdminLessonApi(
+  lessonId: string,
+  payload: {
+    title: string;
+    content?: string | null;
+    materialType: 'VIDEO' | 'PDF';
+    materialUrl: string;
+    durationMinutes: number;
+    sortOrder: number;
+    isFreePreview: boolean;
+  },
+) {
+  return apiFetch(`/admin/courses/lessons/${lessonId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface AdminCourseEnrollmentItem {
+  id: string;
+  participantName: string | null;
+  participantEmail: string | null;
+  participantWhatsapp: string | null;
+  participantCity: string | null;
+  participantAge: number | null;
+  notes: string | null;
+  status: 'PENDING' | 'PAID' | 'CANCELLED';
+  enrolledAt: string;
+  user: { email: string };
+  invoice: { id: string; invoiceCode: string; status: string } | null;
+}
+
+export async function fetchCourseEnrollmentsAdmin(
+  courseId: string,
+): Promise<AdminCourseEnrollmentItem[]> {
+  const res = await apiFetch<
+    ApiResponse<{ enrollments: AdminCourseEnrollmentItem[] }>
+  >(`/admin/courses/${courseId}/enrollments`);
+  return res.data.enrollments;
+}
+
+export async function fetchAdminEventById(id: string) {
+  const res = await apiFetch<
+    ApiResponse<{
+      event: {
+        id: string;
+        title: string;
+        slug: string;
+        description: string;
+        bannerUrl: string | null;
+        isOnline: boolean;
+        location: string | null;
+        startDate: string;
+        endDate: string;
+        isPublished: boolean;
+        quotas: Array<{
+          id: string;
+          meetingPointName: string;
+          maxQuota: number;
+          priceIdr: number;
+          _count: { tickets: number };
+        }>;
+        _count: { tickets: number };
+      };
+    }>
+  >(`/admin/events/${id}`);
+  return res.data.event;
+}
+
+export async function fetchAdminArticleById(
+  id: string,
+): Promise<AdminArticleItem> {
+  const res = await apiFetch<ApiResponse<{ article: AdminArticleItem }>>(
+    `/admin/articles/${id}`,
+  );
+  return res.data.article;
+}
+
+export async function updateOfficialArticleApi(
+  id: string,
+  payload: Partial<{
+    title: string;
+    excerpt: string;
+    content: string;
+    coverUrl?: string | null;
+    tags: string[];
+  }>,
+) {
+  return apiFetch<ApiResponse<{ article: AdminArticleItem }>>(
+    `/admin/articles/${id}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export interface AdminInvoiceItem {
+  id: string;
+  invoiceCode: string;
+  targetType: 'COURSE' | 'EVENT';
+  itemTitle: string;
+  participantName: string;
+  participantEmail: string;
+  participantWhatsapp: string;
+  amountIdr: number;
+  paymentProofUrl: string | null;
+  proofUploadedAt: string | null;
+  status:
+    | 'PENDING'
+    | 'WAITING_VERIFICATION'
+    | 'PAID'
+    | 'REJECTED'
+    | 'CANCELLED';
+  adminNote: string | null;
+  createdAt: string;
+  user: { id: string; email: string };
+}
+
+export async function fetchAdminInvoices(params?: {
+  status?: string;
+  q?: string;
+}): Promise<AdminInvoiceItem[]> {
+  const qs = new URLSearchParams();
+  if (params?.status && params.status !== 'ALL') qs.set('status', params.status);
+  if (params?.q) qs.set('q', params.q);
+  const query = qs.toString();
+  const res = await apiFetch<ApiResponse<{ invoices: AdminInvoiceItem[] }>>(
+    `/admin/invoices${query ? `?${query}` : ''}`,
+  );
+  return res.data.invoices;
+}
+
+export async function verifyAdminInvoiceApi(
+  invoiceId: string,
+  payload: { status: 'PAID' | 'REJECTED' | 'CANCELLED'; adminNote?: string | null },
+) {
+  return apiFetch(`/admin/invoices/${invoiceId}/verify`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface AdminHomeModalData {
+  key: string;
+  isActive: boolean;
+  eventId: string | null;
+  customBadge: string | null;
+  customCtaText: string | null;
+  event: {
+    id: string;
+    title: string;
+    slug: string;
+    isPublished: boolean;
+  } | null;
+}
+
+export async function fetchAdminHomeModal(): Promise<AdminHomeModalData> {
+  const res = await apiFetch<ApiResponse<{ modal: AdminHomeModalData }>>(
+    '/admin/home-modal',
+  );
+  return res.data.modal;
+}
+
+export async function updateAdminHomeModalApi(payload: {
+  isActive: boolean;
+  eventId: string | null;
+  customBadge?: string | null;
+  customCtaText?: string | null;
+}) {
+  return apiFetch<ApiResponse<{ modal: AdminHomeModalData }>>(
+    '/admin/home-modal',
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  );
 }

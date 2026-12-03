@@ -1,5 +1,6 @@
 import { apiFetch } from '../../lib/api';
 import type { ApiResponse } from '../../types/auth';
+import type { InvoiceItem } from '../invoices/invoicesApi';
 
 export interface EventSummary {
   id: string;
@@ -25,7 +26,21 @@ export interface EventQuotaItem {
   priceIdr: number;
 }
 
-export interface EventDetail extends Omit<EventSummary, 'minPriceIdr' | 'totalMaxQuota' | 'totalBooked'> {
+export interface EventDetail
+  extends Omit<EventSummary, 'minPriceIdr' | 'totalMaxQuota' | 'totalBooked'> {
+  userRegistration: {
+    ticketId: string;
+    ticketCode: string;
+    status: 'PENDING' | 'PAID' | 'CANCELLED';
+    quotaId: string;
+    meetingPointName: string;
+    invoice: {
+      id: string;
+      invoiceCode: string;
+      status: string;
+      amountIdr: number;
+    } | null;
+  } | null;
   quotas: EventQuotaItem[];
 }
 
@@ -47,6 +62,32 @@ export interface EventTicketItem {
     meetingPointName: string;
     priceIdr: number;
   };
+  invoice?: {
+    id: string;
+    invoiceCode: string;
+    status: string;
+    amountIdr: number;
+    paymentProofUrl: string | null;
+  } | null;
+}
+
+export interface PublicHomeModalData {
+  id: string;
+  customBadge: string;
+  customCtaText: string;
+  event: {
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    bannerUrl: string | null;
+    isOnline: boolean;
+    location: string | null;
+    startDate: string;
+    endDate: string;
+    minPriceIdr: number;
+    remainingQuota: number;
+  };
 }
 
 export async function fetchPublicEvents(params: {
@@ -63,6 +104,13 @@ export async function fetchPublicEvents(params: {
   return res.data.events;
 }
 
+export async function fetchPublicHomeModal(): Promise<PublicHomeModalData | null> {
+  const res = await apiFetch<ApiResponse<{ modal: PublicHomeModalData | null }>>(
+    '/events/home-modal',
+  );
+  return res.data.modal;
+}
+
 export async function fetchEventBySlug(slug: string): Promise<EventDetail> {
   const res = await apiFetch<ApiResponse<{ event: EventDetail }>>(
     `/events/${slug}`,
@@ -76,16 +124,23 @@ export async function registerEventApi(
     quotaId: string;
     registerForSelf: boolean;
     participantName: string;
+    participantEmail: string;
     participantWhatsapp: string;
+    participantCity: string;
+    participantAge: number;
+    notes?: string;
   },
 ) {
-  return apiFetch<ApiResponse<{ ticket: EventTicketItem }>>(
-    `/events/${eventId}/register`,
-    {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    },
-  );
+  return apiFetch<
+    ApiResponse<{
+      ticket: EventTicketItem;
+      invoice: InvoiceItem | null;
+      isFree: boolean;
+    }>
+  >(`/events/${eventId}/register`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function fetchMyTickets(): Promise<{
@@ -105,11 +160,5 @@ export async function claimTicketApi(ticketCode: string) {
   return apiFetch('/events/tickets/claim', {
     method: 'POST',
     body: JSON.stringify({ ticketCode }),
-  });
-}
-
-export async function confirmTicketPaymentApi(ticketId: string) {
-  return apiFetch(`/events/tickets/${ticketId}/confirm-payment`, {
-    method: 'POST',
   });
 }

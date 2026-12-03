@@ -3,8 +3,12 @@ import type { AuthenticatedRequest } from "../../middlewares/auth.middleware";
 import { AppError } from "../../middlewares/error.middleware";
 import {
   createOfficialArticle,
+  getAdminHomeModal,
   getAdminStats,
+  getArticleByIdForAdmin,
   listAllArticlesForAdmin,
+  updateAdminHomeModal,
+  updateOfficialArticle,
 } from "./admin.service";
 import {
   createAdminCourse,
@@ -15,13 +19,21 @@ import {
   deleteAdminEvent,
   deleteAdminLesson,
   deleteAdminQuota,
+  getAdminCourseById,
+  getAdminEventById,
   listAdminCourses,
   listAdminEvents,
+  listCourseEnrollmentsForAdmin,
   listEventTicketsForAdmin,
   updateAdminCourse,
   updateAdminEvent,
+  updateAdminLesson,
   updateTicketStatusForAdmin,
 } from "./admin-programs.service";
+import {
+  listAdminInvoices,
+  verifyInvoice,
+} from "../invoices/invoices.service";
 import {
   createAmalanTemplateForAdmin,
   deleteAmalanTemplateForAdmin,
@@ -208,4 +220,73 @@ export async function handleUpdateMoodQuote(req: Request, res: Response) {
 export async function handleDeleteMoodQuote(req: Request, res: Response) {
   await deleteMoodQuoteForAdmin(String(req.params.id ?? ""));
   res.json({ success: true, message: "Konten mood dihapus" });
+}
+
+export async function handleGetArticleById(req: Request, res: Response) {
+  const article = await getArticleByIdForAdmin(String(req.params.id ?? ""));
+  res.json({ success: true, data: { article } });
+}
+
+export async function handleUpdateOfficialArticle(req: Request, res: Response) {
+  const article = await updateOfficialArticle(
+    String(req.params.id ?? ""),
+    req.body,
+  );
+  res.json({ success: true, data: { article } });
+}
+
+export async function handleGetCourseById(req: Request, res: Response) {
+  const course = await getAdminCourseById(String(req.params.id ?? ""));
+  res.json({ success: true, data: { course } });
+}
+
+export async function handleListCourseEnrollments(req: Request, res: Response) {
+  const enrollments = await listCourseEnrollmentsForAdmin(
+    String(req.params.id ?? ""),
+  );
+  res.json({ success: true, data: { enrollments } });
+}
+
+export async function handleUpdateLesson(req: Request, res: Response) {
+  const lesson = await updateAdminLesson(
+    String(req.params.lessonId ?? ""),
+    req.body,
+  );
+  res.json({ success: true, data: { lesson } });
+}
+
+export async function handleGetEventById(req: Request, res: Response) {
+  const event = await getAdminEventById(String(req.params.id ?? ""));
+  res.json({ success: true, data: { event } });
+}
+
+export async function handleListAdminInvoices(req: Request, res: Response) {
+  const status =
+    typeof req.query.status === "string" ? req.query.status : undefined;
+  const q = typeof req.query.q === "string" ? req.query.q : undefined;
+  const invoices = await listAdminInvoices({ status, q });
+  res.json({ success: true, data: { invoices } });
+}
+
+export async function handleVerifyInvoice(req: Request, res: Response) {
+  const invoice = await verifyInvoice(String(req.params.id ?? ""), req.body);
+  res.json({
+    success: true,
+    message: "Status invoice diperbarui",
+    data: { invoice },
+  });
+}
+
+export async function handleGetHomeModal(_req: Request, res: Response) {
+  const modal = await getAdminHomeModal();
+  res.json({ success: true, data: { modal } });
+}
+
+export async function handleUpdateHomeModal(req: Request, res: Response) {
+  const modal = await updateAdminHomeModal(req.body);
+  res.json({
+    success: true,
+    message: "Pengaturan modal halaman utama diperbarui",
+    data: { modal },
+  });
 }

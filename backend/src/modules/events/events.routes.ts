@@ -4,10 +4,10 @@ import { validateBody } from "../../middlewares/validate.middleware";
 import {
   handleClaimTicket,
   handleGetBySlug,
+  handleGetHomeModal,
   handleListMyTickets,
   handleListPublic,
   handleRegister,
-  handleSimulatePayment,
 } from "./events.controller";
 import { claimTicketSchema, registerEventSchema } from "./events.schema";
 
@@ -15,6 +15,7 @@ export const eventsRouter = Router();
 
 // Public routes
 eventsRouter.get("/", handleListPublic);
+eventsRouter.get("/home-modal", handleGetHomeModal);
 eventsRouter.get("/tickets/mine", requireAuth, handleListMyTickets);
 eventsRouter.get("/:slug", handleGetBySlug);
 
@@ -30,9 +31,4 @@ eventsRouter.post(
   requireAuth,
   validateBody(claimTicketSchema),
   handleClaimTicket,
-);
-eventsRouter.post(
-  "/tickets/:id/confirm-payment",
-  requireAuth,
-  handleSimulatePayment,
 );

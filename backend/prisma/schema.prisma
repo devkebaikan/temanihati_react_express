@@ -116,6 +116,24 @@ enum CardDeckType {
   EMYA
 }
 
+enum LessonMaterialType {
+  VIDEO
+  PDF
+}
+
+enum InvoiceStatus {
+  PENDING
+  WAITING_VERIFICATION
+  PAID
+  REJECTED
+  CANCELLED
+}
+
+enum InvoiceTargetType {
+  COURSE
+  EVENT
+}
+
 // ==========================================
 // 1. AUTH, USER, PROFILE & SETTINGS
 // ==========================================
@@ -150,6 +168,7 @@ model User {
   certificates       Certificate[]
   boughtTickets      EventTicket[]       @relation("TicketBuyer")
   ownedTickets       EventTicket[]       @relation("TicketOwner")
+  invoices           Invoice[]
   orders             Order[]
   unlockedCards      UserUnlockedCard[]
   notifications      Notification[]
@@ -500,19 +519,22 @@ model Course {
   lessons      CourseLesson[]
   enrollments  Enrollment[]
   certificates Certificate[]
+  invoices     Invoice[]
 
   @@map("courses")
 }
 
 model CourseLesson {
-  id              String  @id @default(uuid()) @db.Uuid
-  courseId        String  @map("course_id") @db.Uuid
+  id              String             @id @default(uuid()) @db.Uuid
+  courseId        String             @map("course_id") @db.Uuid
   title           String
-  content         String? @db.Text
-  videoUrl        String? @map("video_url")
-  durationMinutes Int     @default(0) @map("duration_minutes")
-  sortOrder       Int     @default(0) @map("sort_order")
-  isFreePreview   Boolean @default(false) @map("is_free_preview")
+  content         String?            @db.Text
+  materialType    LessonMaterialType @default(VIDEO) @map("material_type")
+  materialUrl     String?            @map("material_url")
+  videoUrl        String?            @map("video_url")
+  durationMinutes Int                @default(0) @map("duration_minutes")
+  sortOrder       Int                @default(0) @map("sort_order")
+  isFreePreview   Boolean            @default(false) @map("is_free_preview")
 
   course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   progresses LessonProgress[]
@@ -522,13 +544,21 @@ model CourseLesson {
 }
 
 model Enrollment {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @map("user_id") @db.Uuid
-  courseId   String   @map("course_id") @db.Uuid
-  enrolledAt DateTime @default(now()) @map("enrolled_at") @db.Timestamptz
+  id                  String       @id @default(uuid()) @db.Uuid
+  userId              String       @map("user_id") @db.Uuid
+  courseId            String       @map("course_id") @db.Uuid
+  participantName     String?      @map("participant_name")
+  participantEmail    String?      @map("participant_email")
+  participantWhatsapp String?      @map("participant_whatsapp")
+  participantCity     String?      @map("participant_city")
+  participantAge      Int?         @map("participant_age")
+  notes               String?      @db.Text
+  status              TicketStatus @default(PAID)
+  enrolledAt          DateTime     @default(now()) @map("enrolled_at") @db.Timestamptz
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  invoice Invoice?
 
   @@unique([userId, courseId])
   @@map("enrollments")
@@ -574,8 +604,10 @@ model Event {
   endDate     DateTime @map("end_date") @db.Timestamptz
   isPublished Boolean  @default(false) @map("is_published")
 
-  quotas  EventQuota[]
-  tickets EventTicket[]
+  quotas     EventQuota[]
+  tickets    EventTicket[]
+  invoices   Invoice[]
+  homeModals HomeEventModal[]
 
   @@map("events")
 }
@@ -600,19 +632,75 @@ model EventTicket {
   buyerId             String       @map("buyer_id") @db.Uuid
   ownerId             String?      @map("owner_id") @db.Uuid
   participantName     String       @map("participant_name")
+  participantEmail    String?      @map("participant_email")
   participantWhatsapp String       @map("participant_whatsapp")
+  participantCity     String?      @map("participant_city")
+  participantAge      Int?         @map("participant_age")
+  notes               String?      @db.Text
   ticketCode          String       @unique @map("ticket_code")
   status              TicketStatus @default(PENDING)
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
-  event Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  quota EventQuota @relation(fields: [quotaId], references: [id], onDelete: Cascade)
-  buyer User       @relation("TicketBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
-  owner User?      @relation("TicketOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  event   Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  quota   EventQuota @relation(fields: [quotaId], references: [id], onDelete: Cascade)
+  buyer   User       @relation("TicketBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  owner   User?      @relation("TicketOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  invoice Invoice?
 
   @@index([buyerId])
   @@index([ownerId])
   @@map("event_tickets")
+}
+
+model Invoice {
+  id                  String            @id @default(uuid()) @db.Uuid
+  invoiceCode         String            @unique @map("invoice_code")
+  userId              String            @map("user_id") @db.Uuid
+  targetType          InvoiceTargetType @map("target_type")
+  courseId            String?           @map("course_id") @db.Uuid
+  eventId             String?           @map("event_id") @db.Uuid
+  enrollmentId        String?           @unique @map("enrollment_id") @db.Uuid
+  ticketId            String?           @unique @map("ticket_id") @db.Uuid
+  itemTitle           String            @map("item_title")
+  participantName     String            @map("participant_name")
+  participantEmail    String            @map("participant_email")
+  participantWhatsapp String            @map("participant_whatsapp")
+  amountIdr           Int               @map("amount_idr")
+  paymentMethod       String            @default("MANUAL_TRANSFER") @map("payment_method")
+  paymentProofUrl     String?           @map("payment_proof_url")
+  proofUploadedAt     DateTime?         @map("proof_uploaded_at") @db.Timestamptz
+  status              InvoiceStatus     @default(PENDING)
+  adminNote           String?           @map("admin_note") @db.Text
+  midtransSnapToken   String?           @map("midtrans_snap_token")
+  midtransSnapUrl     String?           @map("midtrans_snap_url")
+  expiresAt           DateTime?         @map("expires_at") @db.Timestamptz
+  paidAt              DateTime?         @map("paid_at") @db.Timestamptz
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  event      Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  enrollment Enrollment?  @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  ticket     EventTicket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@map("invoices")
+}
+
+model HomeEventModal {
+  id            String   @id @default(uuid()) @db.Uuid
+  key           String   @unique @default("home_event_modal")
+  isActive      Boolean  @default(false) @map("is_active")
+  eventId       String?  @map("event_id") @db.Uuid
+  customBadge   String?  @map("custom_badge")
+  customCtaText String?  @map("custom_cta_text")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  event Event? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@map("home_event_modals")
 }
 
 model Product {

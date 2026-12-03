@@ -1,332 +1,239 @@
 import {
   ArrowLeft,
+  ArrowRight,
   CalendarBlank,
   CheckCircle,
   MapPin,
+  Receipt,
   Ticket,
   Users,
 } from '@phosphor-icons/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ImageLightbox } from '../../components/ui/ImageLightbox';
 import { useAuthStore } from '../../stores/authStore';
-import { fetchEventBySlug, registerEventApi } from './eventsApi';
+import { fetchEventBySlug } from './eventsApi';
 
 export function EventDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
-
-  const [selectedQuotaId, setSelectedQuotaId] = useState('');
-  const [registerForSelf, setRegisterForSelf] = useState(true);
-  const [participantName, setParticipantName] = useState(
-    user?.profile?.fullName ?? '',
-  );
-  const [participantWhatsapp, setParticipantWhatsapp] = useState('');
-  const [createdTicketCode, setCreatedTicketCode] = useState<string | null>(
-    null,
-  );
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data: event, isLoading } = useQuery({
-    queryKey: ['events', 'detail', slug],
+    queryKey: ['events', 'detail', slug, user?.id],
     queryFn: () => fetchEventBySlug(slug || ''),
     enabled: Boolean(slug),
   });
 
-  useEffect(() => {
-    if (event && event.quotas.length > 0 && !selectedQuotaId) {
-      const available =
-        event.quotas.find((q) => q.remainingQuota > 0) ?? event.quotas[0];
-      if (available) setSelectedQuotaId(available.id);
-    }
-  }, [event, selectedQuotaId]);
-
-  useEffect(() => {
-    if (registerForSelf && user?.profile?.fullName) {
-      setParticipantName(user.profile.fullName);
-    } else if (!registerForSelf) {
-      setParticipantName('');
-    }
-  }, [registerForSelf, user]);
-
-  const registerMutation = useMutation({
-    mutationFn: () =>
-      registerEventApi(event!.id, {
-        quotaId: selectedQuotaId,
-        registerForSelf,
-        participantName: participantName.trim(),
-        participantWhatsapp: participantWhatsapp.trim(),
-      }),
-    onSuccess: (res) => {
-      setCreatedTicketCode(res.data.ticket.ticketCode);
-      setErrorMsg(null);
-      void queryClient.invalidateQueries({ queryKey: ['events'] });
-    },
-    onError: (err: Error) => setErrorMsg(err.message),
-  });
-
-  if (isLoading || !event) {
+  if (isLoading) {
     return (
-      <div className="container-xl py-12">
-        <div className="h-64 animate-pulse rounded-2xl border border-[#ebd9e0] bg-white" />
+      <div className="mx-auto max-w-5xl px-4 py-12">
+        <div className="card text-sm text-[#6c5260]">Memuat detail kegiatan...</div>
       </div>
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) {
-      navigate(`/login?redirect=${encodeURIComponent(`/events/${event.slug}`)}`);
-      return;
-    }
-    setErrorMsg(null);
-    registerMutation.mutate();
-  };
+  if (!event) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center">
+        <p className="text-sm text-[#6c5260]">Kegiatan tidak ditemukan.</p>
+        <Link to="/events" className="btn-secondary mt-4 inline-flex">
+          Kembali ke Daftar Kegiatan
+        </Link>
+      </div>
+    );
+  }
+
+  const reg = event.userRegistration;
+  const hasAvailableQuota = event.quotas.some((q) => q.remainingQuota > 0);
 
   return (
-    <div className="container-xl py-8 sm:py-12 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
       <Link
         to="/events"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#be416a] hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6c5260] hover:text-[#2b1722]"
       >
         <ArrowLeft size={16} />
-        <span>Kembali ke Daftar Kegiatan</span>
+        Kembali ke Daftar Kegiatan
       </Link>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Event Info & Quotas */}
-        <div className="lg:col-span-7 space-y-6">
-          <section className="card bg-petal-soft overflow-hidden !p-0">
-            {event.bannerUrl && (
-              <div className="aspect-video w-full overflow-hidden bg-[#f6ede9]">
-                <img
-                  src={event.bannerUrl}
-                  alt={event.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
-            <div className="p-6 sm:p-7">
-              <span className="tag text-xs mb-3">
-                {event.isOnline ? 'Event Online' : 'Event Offline'}
+      <section className="card overflow-hidden !p-0">
+        {event.bannerUrl && (
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="group relative block w-full overflow-hidden focus:outline-none"
+            title="Klik untuk melihat gambar penuh"
+          >
+            <img
+              src={event.bannerUrl}
+              alt={event.title}
+              className="h-56 sm:h-72 lg:h-96 w-full object-cover transition duration-300 group-hover:scale-[1.01] cursor-zoom-in"
+            />
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
+              Klik untuk perbesar
+            </span>
+          </button>
+        )}
+        <div className="p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="section-label !mb-0">
+              {event.isOnline ? 'Kegiatan Online' : 'Kegiatan Offline'}
+            </span>
+            {reg?.status === 'PAID' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                <CheckCircle size={14} weight="fill" /> Sudah Terdaftar
               </span>
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
-                {event.title}
-              </h1>
-
-              <div className="mt-4 space-y-2 text-sm text-[#6c5260]">
-                <p className="flex items-center gap-2">
-                  <CalendarBlank size={16} className="text-[#be416a]" />
-                  <span>
-                    {new Date(event.startDate).toLocaleDateString('id-ID', {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </span>
-                </p>
-                {event.location && (
-                  <p className="flex items-center gap-2">
-                    <MapPin size={16} className="text-[#be416a]" />
-                    <span>{event.location}</span>
-                  </p>
-                )}
-              </div>
-
-              <p className="mt-5 text-sm leading-relaxed text-[#2b1722] whitespace-pre-line">
-                {event.description}
-              </p>
-            </div>
-          </section>
-
-          <section className="card">
-            <div className="flex items-center gap-2 mb-4">
-              <Users size={18} className="text-[#be416a]" />
-              <h2 className="font-display text-lg font-semibold text-[#2b1722]">
-                Kuota &amp; Meeting Point
-              </h2>
-            </div>
-
-            <div className="space-y-3">
-              {event.quotas.map((q) => {
-                const pct =
-                  q.maxQuota > 0
-                    ? Math.round((q.bookedCount / q.maxQuota) * 100)
-                    : 0;
-                return (
-                  <div
-                    key={q.id}
-                    className="rounded-2xl border border-[#ebd9e0] bg-[#faf6f4] p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-[#2b1722]">
-                        {q.meetingPointName}
-                      </p>
-                      <span className="text-sm font-semibold text-[#be416a]">
-                        {q.priceIdr === 0
-                          ? 'Gratis'
-                          : `Rp ${q.priceIdr.toLocaleString('id-ID')}`}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-[#6c5260]">
-                      <span>
-                        Terisi {q.bookedCount}/{q.maxQuota}
-                      </span>
-                      <span>Tersisa {q.remainingQuota} kuota</span>
-                    </div>
-                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#ebd9e0]">
-                      <div
-                        className="h-full rounded-full bg-[#be416a]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
+            )}
+          </div>
+          <h1 className="font-display text-2xl sm:text-4xl font-semibold text-[#2b1722]">
+            {event.title}
+          </h1>
+          <div className="flex flex-wrap gap-4 text-sm text-[#6c5260]">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarBlank size={16} className="text-rose-500" />
+              {new Date(event.startDate).toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
               })}
-            </div>
-          </section>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={16} className="text-rose-500" />
+              {event.location || (event.isOnline ? 'Online' : 'TBA')}
+            </span>
+          </div>
+          <p className="text-sm leading-relaxed text-[#4a3240] whitespace-pre-line">
+            {event.description}
+          </p>
         </div>
+      </section>
 
-        {/* Right: Registration Form */}
-        <div className="lg:col-span-5">
-          <div className="card sticky top-24">
-            <div className="flex items-center gap-2 mb-4">
-              <Ticket size={20} className="text-[#be416a]" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <section className="card lg:col-span-3 space-y-3">
+          <h2 className="font-display text-lg font-semibold text-[#2b1722]">
+            Kategori Kuota & Harga
+          </h2>
+          <div className="space-y-2.5">
+            {event.quotas.map((q) => {
+              const soldOut = q.remainingQuota <= 0;
+              return (
+                <div
+                  key={q.id}
+                  className={`rounded-xl border p-3.5 ${
+                    soldOut
+                      ? 'border-gray-200 bg-gray-50 opacity-60'
+                      : 'border-rose-100 bg-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-sm text-[#2b1722]">
+                      {q.meetingPointName}
+                    </span>
+                    <span className="text-xs font-semibold text-rose-700">
+                      {q.priceIdr === 0
+                        ? 'Gratis'
+                        : `Rp ${q.priceIdr.toLocaleString('id-ID')}`}
+                    </span>
+                  </div>
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-[#6c5260]">
+                    <Users size={13} />
+                    {soldOut
+                      ? 'Kuota penuh'
+                      : `Sisa kuota: ${q.remainingQuota} / ${q.maxQuota}`}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="card lg:col-span-2 h-fit space-y-4">
+          {reg?.status === 'PAID' ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+                <CheckCircle size={20} weight="fill" />
+                Sudah Terdaftar di Kegiatan Ini
+              </div>
+              <p className="text-xs text-[#6c5260]">
+                Kategori: <strong>{reg.meetingPointName}</strong>
+              </p>
+              <div className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 font-mono text-sm font-bold text-emerald-800 border border-emerald-200">
+                <Ticket size={16} />
+                {reg.ticketCode}
+              </div>
+              <Link
+                to="/tickets"
+                className="btn-secondary w-full justify-center text-xs"
+              >
+                Lihat Tiket Saya
+              </Link>
+            </div>
+          ) : reg?.status === 'PENDING' ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-amber-700 font-semibold text-sm">
+                <Receipt size={20} weight="fill" />
+                Menunggu Pembayaran
+              </div>
+              <p className="text-xs text-[#6c5260]">
+                Kamu sudah terdaftar dengan kode tiket{' '}
+                <strong>{reg.ticketCode}</strong>. Selesaikan pembayaran pada
+                invoice yang tersedia.
+              </p>
+              {reg.invoice ? (
+                <Link
+                  to={`/invoices/${reg.invoice.id}`}
+                  className="btn-primary w-full justify-center text-xs"
+                >
+                  Buka Invoice Pembayaran
+                </Link>
+              ) : (
+                <Link
+                  to="/tickets"
+                  className="btn-primary w-full justify-center text-xs"
+                >
+                  Lihat Tiket Saya
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
               <h2 className="font-display text-xl font-semibold text-[#2b1722]">
                 Pendaftaran Kegiatan
               </h2>
-            </div>
-
-            {createdTicketCode ? (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
-                  <CheckCircle size={20} weight="fill" />
-                  <span>Pendaftaran Berhasil!</span>
-                </div>
-                <p className="text-xs text-emerald-900">
-                  Kode Tiket:{' '}
-                  <strong className="font-mono text-sm">
-                    {createdTicketCode}
-                  </strong>
-                </p>
-                <div className="flex gap-2 pt-1">
-                  <Link to="/tickets" className="btn-primary text-xs px-4 py-2">
-                    Lihat Tiket Saya
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setCreatedTicketCode(null)}
-                    className="btn-outline text-xs px-4 py-2"
-                  >
-                    Daftar Lagi
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {errorMsg && (
-                  <div className="rounded-2xl border border-[#ebd9e0] bg-[#fdf4f7] px-4 py-2.5 text-xs text-[#982d50]">
-                    {errorMsg}
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Pilih Kategori / Meeting Point
-                  </label>
-                  <select
-                    value={selectedQuotaId}
-                    onChange={(e) => setSelectedQuotaId(e.target.value)}
-                    className="input-field"
-                  >
-                    {event.quotas.map((q) => (
-                      <option
-                        key={q.id}
-                        value={q.id}
-                        disabled={q.remainingQuota === 0}
-                      >
-                        {q.meetingPointName} —{' '}
-                        {q.priceIdr === 0
-                          ? 'Gratis'
-                          : `Rp ${q.priceIdr.toLocaleString('id-ID')}`}{' '}
-                        (Sisa {q.remainingQuota})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRegisterForSelf(true)}
-                    className={`rounded-2xl border py-2 text-xs font-semibold ${
-                      registerForSelf
-                        ? 'border-[#be416a] bg-[#f6ede9] text-[#982d50]'
-                        : 'border-[#ebd9e0] text-[#6c5260]'
-                    }`}
-                  >
-                    Daftar Sendiri
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRegisterForSelf(false)}
-                    className={`rounded-2xl border py-2 text-xs font-semibold ${
-                      !registerForSelf
-                        ? 'border-[#be416a] bg-[#f6ede9] text-[#982d50]'
-                        : 'border-[#ebd9e0] text-[#6c5260]'
-                    }`}
-                  >
-                    Daftarkan Orang Lain
-                  </button>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Nama Peserta *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={participantName}
-                    onChange={(e) => setParticipantName(e.target.value)}
-                    placeholder="Nama lengkap peserta"
-                    className="input-field"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Nomor WhatsApp *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={participantWhatsapp}
-                    onChange={(e) => setParticipantWhatsapp(e.target.value)}
-                    placeholder="0812xxxxxxxx"
-                    className="input-field"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={registerMutation.isPending}
-                  className="btn-primary w-full py-3"
+              <p className="text-xs text-[#6c5260]">
+                {hasAvailableQuota
+                  ? 'Lengkapi data diri peserta di halaman pendaftaran untuk mendapatkan tiket kegiatan.'
+                  : 'Maaf, seluruh kuota kegiatan ini sudah penuh.'}
+              </p>
+              {hasAvailableQuota && (
+                <Link
+                  to={user ? `/events/${event.slug}/register` : '/login'}
+                  className="btn-primary w-full justify-center text-sm"
                 >
-                  {registerMutation.isPending
-                    ? 'Memproses...'
-                    : user
-                      ? 'Daftar Sekarang'
-                      : 'Masuk untuk Mendaftar'}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+                  {user ? (
+                    <>
+                      Daftar Kegiatan Sekarang <ArrowRight size={16} />
+                    </>
+                  ) : (
+                    'Masuk untuk Mendaftar'
+                  )}
+                </Link>
+              )}
+            </div>
+          )}
+        </section>
       </div>
+
+      <ImageLightbox
+        src={previewOpen ? event.bannerUrl : null}
+        alt={event.title}
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }

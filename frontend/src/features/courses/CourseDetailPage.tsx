@@ -1,29 +1,35 @@
 import {
   ArrowLeft,
+  ArrowRight,
+  ArrowSquareOut,
   Certificate,
   Check,
   CheckCircle,
+  FilePdf,
   LockSimple,
   PlayCircle,
+  Receipt,
 } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useAuthStore } from '../../stores/authStore';
+import { Link, useParams } from 'react-router-dom';
+import { ImageLightbox } from '../../components/ui/ImageLightbox';
 import {
-  completeLessonApi,
-  enrollCourseApi,
-  fetchCourseBySlug,
-} from './coursesApi';
+  toGoogleDrivePreviewUrl,
+  toYouTubeEmbedUrl,
+} from '../../lib/mediaUrl';
+import { useAuthStore } from '../../stores/authStore';
+import { completeLessonApi, fetchCourseBySlug } from './coursesApi';
 
 export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
 
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data: course, isLoading } = useQuery({
     queryKey: ['courses', 'detail', slug, user?.id],
@@ -39,31 +45,36 @@ export function CourseDetailPage() {
     }
   }, [course, selectedLessonId]);
 
-  const enrollMutation = useMutation({
-    mutationFn: (method: 'FREE') => enrollCourseApi(course!.id, method),
-    onSuccess: () => {
-      setFeedback('Alhamdulillah, kamu berhasil terdaftar di kelas ini!');
-      void queryClient.invalidateQueries({ queryKey: ['courses'] });
-    },
-    onError: (err: Error) => setFeedback(err.message),
-  });
-
   const completeMutation = useMutation({
     mutationFn: (lessonId: string) => completeLessonApi(lessonId),
     onSuccess: (res) => {
       if (res.data.certificate) {
         setFeedback(
-          `Selamat! Kelas selesai 100% — Sertifikat ${res.data.certificate.certificateCode} telah diterbitkan.`,
+          `MasyaAllah! Semua materi selesai. Sertifikat ${res.data.certificate.certificateCode} telah terbit.`,
         );
+      } else {
+        setFeedback('Materi ditandai selesai.');
       }
       void queryClient.invalidateQueries({ queryKey: ['courses'] });
     },
+    onError: (err: Error) => setErrorMsg(err.message),
   });
 
-  if (isLoading || !course) {
+  if (isLoading) {
     return (
-      <div className="container-xl py-12">
-        <div className="h-64 animate-pulse rounded-2xl border border-[#ebd9e0] bg-white" />
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="card text-sm text-[#6c5260]">Memuat materi kelas...</div>
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center">
+        <p className="text-sm text-[#6c5260]">Kelas tidak ditemukan.</p>
+        <Link to="/courses" className="btn-secondary mt-4 inline-flex">
+          Kembali ke Katalog Kelas
+        </Link>
       </div>
     );
   }
@@ -71,202 +82,307 @@ export function CourseDetailPage() {
   const activeLesson =
     course.lessons.find((l) => l.id === selectedLessonId) ?? course.lessons[0];
 
-  const handleEnrollClick = (method: 'FREE') => {
-    if (!user) {
-      navigate(`/login?redirect=${encodeURIComponent(`/courses/${course.slug}`)}`);
-      return;
-    }
-    enrollMutation.mutate(method);
-  };
+  const resolvedMaterialUrl =
+    activeLesson?.materialUrl || activeLesson?.videoUrl || null;
+  const youtubeEmbed =
+    activeLesson?.materialType === 'VIDEO'
+      ? toYouTubeEmbedUrl(resolvedMaterialUrl)
+      : null;
+  const gdrivePreview =
+    activeLesson?.materialType === 'PDF'
+      ? toGoogleDrivePreviewUrl(resolvedMaterialUrl)
+      : null;
 
   return (
-    <div className="container-xl py-8 sm:py-12 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
       <Link
         to="/courses"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#be416a] hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6c5260] hover:text-[#2b1722]"
       >
         <ArrowLeft size={16} />
-        <span>Kembali ke Daftar Kelas</span>
+        Kembali ke Katalog Kelas
       </Link>
 
-      {/* Course Header */}
-      <section className="card bg-petal-soft">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">
-          {course.thumbnailUrl && (
-            <div className="md:col-span-5 overflow-hidden rounded-2xl border-2 border-white bg-white shadow-md">
-              <img
-                src={course.thumbnailUrl}
-                alt={course.title}
-                className="w-full aspect-video object-cover"
-              />
-            </div>
-          )}
-
-          <div
-            className={`${
-              course.thumbnailUrl ? 'md:col-span-7' : 'md:col-span-12'
-            } flex flex-col justify-between gap-4`}
+      {/* Course Header Card with Thumbnail Image */}
+      <section className="card overflow-hidden !p-0 bg-petal-soft">
+        {course.thumbnailUrl && (
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="group relative block w-full overflow-hidden focus:outline-none"
+            title="Klik untuk melihat gambar penuh"
           >
-            <div>
-              <span className="tag text-xs mb-3">
+            <img
+              src={course.thumbnailUrl}
+              alt={course.title}
+              className="h-56 sm:h-72 w-full object-cover transition duration-300 group-hover:scale-[1.01] cursor-zoom-in"
+            />
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
+              Klik untuk perbesar
+            </span>
+          </button>
+        )}
+        <div className="p-6 sm:p-8 grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
+          <div className="lg:col-span-2 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="section-label !mb-0">
                 {course.priceIdr === 0
                   ? 'Kelas Gratis'
                   : `Rp ${course.priceIdr.toLocaleString('id-ID')}`}
               </span>
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
-                {course.title}
-              </h1>
-              <p className="mt-2 text-sm text-[#6c5260] leading-relaxed">
-                {course.description}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {course.isEnrolled ? (
-                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-5 py-2.5 text-xs font-semibold text-emerald-800">
-                  <CheckCircle size={16} weight="fill" />
-                  <span>Sudah Terdaftar</span>
-                </span>
-              ) : course.priceIdr === 0 ? (
-                <button
-                  type="button"
-                  disabled={enrollMutation.isPending}
-                  onClick={() => handleEnrollClick('FREE')}
-                  className="btn-primary text-xs px-6 py-3"
-                >
-                  {enrollMutation.isPending
-                    ? 'Mendaftar...'
-                    : 'Daftar Kelas Gratis'}
-                </button>
-              ) : (
-                <span className="inline-flex items-center rounded-full border border-[#ebd9e0] bg-white px-4 py-2 text-xs font-medium text-[#6c5260]">
-                  Hubungi admin untuk akses kelas berbayar
+              {course.isEnrolled && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  <CheckCircle size={14} weight="fill" /> Sudah Terdaftar
                 </span>
               )}
             </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
+              {course.title}
+            </h1>
+            <p className="text-sm leading-relaxed text-[#6c5260] whitespace-pre-line">
+              {course.description}
+            </p>
+
+            {course.certificate && (
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-semibold text-emerald-800">
+                <Certificate size={16} weight="fill" />
+                Sertifikat: {course.certificate.certificateCode}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl bg-white p-5 border border-rose-100 space-y-4">
+            {course.isEnrolled ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+                  <CheckCircle size={20} weight="fill" />
+                  Sudah Terdaftar & Lunas
+                </div>
+                <p className="text-xs text-[#6c5260]">
+                  Semua materi PDF dan Video sudah terbuka. Silakan pilih materi
+                  di bawah untuk belajar.
+                </p>
+                <Link
+                  to="/my-courses"
+                  className="btn-secondary w-full justify-center text-xs"
+                >
+                  Lihat Progress di Kelas Saya
+                </Link>
+              </div>
+            ) : course.enrollmentStatus === 'PENDING' && course.invoice ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-amber-700 font-semibold text-sm">
+                  <Receipt size={20} weight="fill" />
+                  Menunggu Pembayaran
+                </div>
+                <p className="text-xs text-[#6c5260]">
+                  Invoice <strong>{course.invoice.invoiceCode}</strong> telah
+                  dibuat. Selesaikan transfer dan unggah bukti pembayaran agar
+                  materi kelas terbuka.
+                </p>
+                <Link
+                  to={`/invoices/${course.invoice.id}`}
+                  className="btn-primary w-full justify-center text-xs"
+                >
+                  Buka Invoice Pembayaran
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs text-[#6c5260]">Biaya Kelas</p>
+                  <p className="text-2xl font-bold text-[#2b1722]">
+                    {course.priceIdr === 0
+                      ? 'Gratis'
+                      : `Rp ${course.priceIdr.toLocaleString('id-ID')}`}
+                  </p>
+                </div>
+                <p className="text-xs text-[#6c5260]">
+                  {course.priceIdr === 0
+                    ? 'Isi data diri singkat untuk langsung terdaftar di kelas ini.'
+                    : 'Isi data diri pendaftaran untuk menerbitkan invoice pembayaran.'}
+                </p>
+                <Link
+                  to={user ? `/courses/${course.slug}/register` : '/login'}
+                  className="btn-primary w-full justify-center text-sm"
+                >
+                  {user ? (
+                    <>
+                      Daftar Kelas Sekarang <ArrowRight size={16} />
+                    </>
+                  ) : (
+                    'Masuk untuk Mendaftar'
+                  )}
+                </Link>
+              </div>
+            )}
           </div>
         </div>
-
-        {course.certificate && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xs font-medium text-emerald-800">
-            <Certificate size={20} weight="fill" className="text-emerald-600" />
-            <span>
-              Sertifikat Kelulusan Terbit:{' '}
-              <strong>{course.certificate.certificateCode}</strong>
-            </span>
-          </div>
-        )}
-
-        {feedback && (
-          <div className="mt-4 rounded-2xl border border-[#ebd9e0] bg-white px-4 py-3 text-xs font-medium text-[#982d50]">
-            {feedback}
-          </div>
-        )}
       </section>
 
-      {/* Syllabus & Lesson Viewer */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <aside className="lg:col-span-4 space-y-2.5">
-          <h2 className="font-display text-lg font-semibold text-[#2b1722] mb-2">
+      {feedback && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          {feedback}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {errorMsg}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <aside className="card space-y-3 h-fit">
+          <h2 className="font-display text-lg font-semibold text-[#2b1722]">
             Daftar Materi ({course.lessons.length})
           </h2>
-          {course.lessons.map((lesson) => {
-            const isSelected = activeLesson?.id === lesson.id;
-            return (
-              <button
-                key={lesson.id}
-                type="button"
-                onClick={() => setSelectedLessonId(lesson.id)}
-                className={`w-full text-left rounded-2xl border p-3.5 transition-all ${
-                  isSelected
-                    ? 'border-[#be416a] bg-[#f6ede9]'
-                    : 'border-[#ebd9e0] bg-white hover:border-[#be416a]/40'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
+          <div className="space-y-2">
+            {course.lessons.map((lesson, idx) => {
+              const isSelected = activeLesson?.id === lesson.id;
+              return (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={() => setSelectedLessonId(lesson.id)}
+                  className={`w-full rounded-xl border p-3 text-left transition ${
+                    isSelected
+                      ? 'border-rose-300 bg-rose-50/70'
+                      : 'border-rose-100 bg-white hover:bg-rose-50/30'
+                  }`}
+                >
                   <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-[#be416a]">
+                    <span className="mt-0.5 text-rose-500">
                       {lesson.isLocked ? (
                         <LockSimple size={16} />
                       ) : lesson.isCompleted ? (
-                        <CheckCircle size={16} weight="fill" className="text-emerald-600" />
+                        <CheckCircle
+                          size={16}
+                          weight="fill"
+                          className="text-emerald-600"
+                        />
+                      ) : lesson.materialType === 'PDF' ? (
+                        <FilePdf size={16} weight="fill" />
                       ) : (
-                        <PlayCircle size={16} />
+                        <PlayCircle size={16} weight="fill" />
                       )}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#2b1722]">
-                        {lesson.title}
+                      <p className="text-sm font-medium text-[#2b1722]">
+                        {idx + 1}. {lesson.title}
                       </p>
-                      <p className="text-[11px] text-[#6c5260] mt-0.5">
-                        {lesson.durationMinutes} menit
-                        {lesson.isFreePreview && !course.isEnrolled
-                          ? ' · Pratinjau Gratis'
-                          : ''}
+                      <p className="text-xs text-[#6c5260]">
+                        {lesson.materialType === 'PDF'
+                          ? 'Materi PDF (Google Drive)'
+                          : 'Video (YouTube)'}{' '}
+                        · {lesson.durationMinutes} menit
+                        {lesson.isFreePreview ? ' · Preview Gratis' : ''}
                       </p>
                     </div>
                   </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </aside>
 
-        <section className="lg:col-span-8">
-          {activeLesson && (
-            <div className="card h-full flex flex-col justify-between">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#ebd9e0]/60">
-                  <h2 className="font-display text-xl font-semibold text-[#2b1722]">
+        <main className="card lg:col-span-2 space-y-5">
+          {!activeLesson ? (
+            <p className="text-sm text-[#6c5260]">Belum ada materi di kelas ini.</p>
+          ) : activeLesson.isLocked ? (
+            <div className="rounded-2xl bg-[#fbf6f8] p-8 text-center space-y-3">
+              <LockSimple size={36} className="mx-auto text-rose-400" />
+              <h3 className="font-display text-xl font-semibold text-[#2b1722]">
+                Materi Terkunci
+              </h3>
+              <p className="text-sm text-[#6c5260]">
+                Selesaikan pendaftaran kelas terlebih dahulu untuk membuka materi{' '}
+                <strong>{activeLesson.title}</strong>.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-100 pb-4">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-rose-600">
+                    {activeLesson.materialType === 'PDF'
+                      ? 'Materi PDF'
+                      : 'Materi Video'}
+                  </span>
+                  <h2 className="font-display text-2xl font-semibold text-[#2b1722]">
                     {activeLesson.title}
                   </h2>
-                  {activeLesson.isFreePreview && !course.isEnrolled && (
-                    <span className="tag text-[11px]">Pratinjau Gratis</span>
-                  )}
                 </div>
-
-                {activeLesson.isLocked ? (
-                  <div className="py-12 text-center space-y-3">
-                    <LockSimple size={32} className="mx-auto text-[#be416a]" />
-                    <p className="text-sm text-[#6c5260]">
-                      Materi ini terkunci. Daftar kelas terlebih dahulu untuk
-                      membuka seluruh sesi.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="mt-5 text-sm leading-relaxed text-[#2b1722] whitespace-pre-line">
-                    {activeLesson.content}
-                  </div>
+                {course.isEnrolled && !activeLesson.isCompleted && (
+                  <button
+                    type="button"
+                    disabled={completeMutation.isPending}
+                    onClick={() => completeMutation.mutate(activeLesson.id)}
+                    className="btn-primary text-xs"
+                  >
+                    <Check size={14} weight="bold" />
+                    {completeMutation.isPending
+                      ? 'Menyimpan...'
+                      : 'Tandai Selesai'}
+                  </button>
+                )}
+                {activeLesson.isCompleted && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <CheckCircle size={14} weight="fill" /> Selesai
+                  </span>
                 )}
               </div>
 
-              {course.isEnrolled && !activeLesson.isLocked && (
-                <div className="mt-6 pt-4 border-t border-[#ebd9e0]/60 flex justify-end">
-                  <button
-                    type="button"
-                    disabled={
-                      activeLesson.isCompleted || completeMutation.isPending
-                    }
-                    onClick={() => completeMutation.mutate(activeLesson.id)}
-                    className={
-                      activeLesson.isCompleted
-                        ? 'btn-outline text-xs !border-emerald-300 !text-emerald-700'
-                        : 'btn-primary text-xs'
-                    }
-                  >
-                    <Check size={15} weight="bold" />
-                    <span>
-                      {activeLesson.isCompleted
-                        ? 'Materi Selesai'
-                        : 'Tandai Materi Selesai'}
-                    </span>
-                  </button>
+              {activeLesson.materialType === 'VIDEO' && youtubeEmbed && (
+                <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black border border-rose-100">
+                  <iframe
+                    src={youtubeEmbed}
+                    title={activeLesson.title}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
                 </div>
               )}
-            </div>
+
+              {activeLesson.materialType === 'PDF' && gdrivePreview && (
+                <div className="space-y-3">
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-rose-100 bg-[#fbf6f8]">
+                    <iframe
+                      src={gdrivePreview}
+                      title={activeLesson.title}
+                      className="h-full w-full"
+                      allow="autoplay"
+                    />
+                  </div>
+                  {resolvedMaterialUrl && (
+                    <a
+                      href={resolvedMaterialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-secondary inline-flex text-xs"
+                    >
+                      <ArrowSquareOut size={14} />
+                      Buka PDF di Google Drive
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {activeLesson.content && (
+                <div className="prose prose-rose max-w-none text-sm leading-relaxed text-[#4a3240] whitespace-pre-line">
+                  {activeLesson.content}
+                </div>
+              )}
+            </>
           )}
-        </section>
+        </main>
       </div>
+
+      <ImageLightbox
+        src={previewOpen ? course.thumbnailUrl : null}
+        alt={course.title}
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }

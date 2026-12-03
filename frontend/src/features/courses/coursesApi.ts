@@ -1,5 +1,6 @@
 import { apiFetch } from '../../lib/api';
 import type { ApiResponse } from '../../types/auth';
+import type { InvoiceItem } from '../invoices/invoicesApi';
 
 export interface CourseSummary {
   id: string;
@@ -15,6 +16,8 @@ export interface CourseSummary {
 export interface CourseLessonItem {
   id: string;
   title: string;
+  materialType: 'VIDEO' | 'PDF';
+  materialUrl: string | null;
   durationMinutes: number;
   sortOrder: number;
   isFreePreview: boolean;
@@ -32,6 +35,14 @@ export interface CourseDetail {
   thumbnailUrl: string | null;
   priceIdr: number;
   isEnrolled: boolean;
+  enrollmentStatus: 'PENDING' | 'PAID' | 'CANCELLED' | null;
+  invoice: {
+    id: string;
+    invoiceCode: string;
+    status: string;
+    amountIdr: number;
+    paymentProofUrl: string | null;
+  } | null;
   certificate: { certificateCode: string; issuedAt: string } | null;
   lessons: CourseLessonItem[];
 }
@@ -57,6 +68,15 @@ export interface MyCoursesData {
   }>;
   dailyLessonGoal: number;
   todayCompletedCount: number;
+}
+
+export interface EnrollCoursePayload {
+  participantName: string;
+  participantEmail: string;
+  participantWhatsapp: string;
+  participantCity: string;
+  participantAge: number;
+  notes?: string;
 }
 
 export async function fetchPublicCourses(params: {
@@ -87,15 +107,18 @@ export async function fetchMyCourses(): Promise<MyCoursesData> {
 
 export async function enrollCourseApi(
   courseId: string,
-  paymentMethod: 'FREE',
+  payload: EnrollCoursePayload,
 ) {
-  return apiFetch<ApiResponse<{ enrollment: unknown }>>(
-    `/courses/${courseId}/enroll`,
-    {
-      method: 'POST',
-      body: JSON.stringify({ paymentMethod }),
-    },
-  );
+  return apiFetch<
+    ApiResponse<{
+      alreadyEnrolled: boolean;
+      enrollment: unknown;
+      invoice: InvoiceItem | null;
+    }>
+  >(`/courses/${courseId}/enroll`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function completeLessonApi(lessonId: string) {
