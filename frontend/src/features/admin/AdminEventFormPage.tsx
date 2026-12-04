@@ -9,9 +9,7 @@ import {
   createAdminQuotaApi,
   deleteAdminQuotaApi,
   fetchAdminEventById,
-  fetchAdminEventTickets,
   updateAdminEventApi,
-  updateAdminTicketStatusApi,
 } from './adminApi';
 
 function toLocalDateTimeInput(iso?: string): string {
@@ -48,12 +46,6 @@ export function AdminEventFormPage() {
   const { data: event, isLoading } = useQuery({
     queryKey: ['admin', 'event', id],
     queryFn: () => fetchAdminEventById(id!),
-    enabled: isEdit,
-  });
-
-  const { data: tickets = [] } = useQuery({
-    queryKey: ['admin', 'event', id, 'tickets'],
-    queryFn: () => fetchAdminEventTickets(id!),
     enabled: isEdit,
   });
 
@@ -125,21 +117,6 @@ export function AdminEventFormPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin', 'event', id] });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'events'] });
-    },
-  });
-
-  const ticketStatusMutation = useMutation({
-    mutationFn: ({
-      ticketId,
-      status,
-    }: {
-      ticketId: string;
-      status: 'PENDING' | 'PAID' | 'CANCELLED';
-    }) => updateAdminTicketStatusApi(ticketId, status),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ['admin', 'event', id, 'tickets'],
-      });
     },
   });
 
@@ -473,85 +450,6 @@ export function AdminEventFormPage() {
               Tambah Kuota
             </button>
           </form>
-        </div>
-      )}
-
-      {/* Event Tickets Table */}
-      {isEdit && (
-        <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-          <div className="border-b border-gray-200 px-5 py-3.5">
-            <h2 className="text-base font-semibold text-gray-900">
-              Daftar Peserta & Tiket ({tickets.length})
-            </h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 text-gray-500 uppercase border-b border-gray-200">
-                <tr>
-                  <th className="px-4 py-2.5">Kode Tiket</th>
-                  <th className="px-4 py-2.5">Peserta</th>
-                  <th className="px-4 py-2.5">Kategori</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5 text-right">Ubah Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {tickets.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="px-4 py-6 text-center text-gray-500"
-                    >
-                      Belum ada peserta terdaftar.
-                    </td>
-                  </tr>
-                ) : (
-                  tickets.map((t) => (
-                    <tr key={t.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-2.5 font-mono font-semibold text-gray-900">
-                        {t.ticketCode}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <p className="font-medium text-gray-900">
-                          {t.participantName}
-                        </p>
-                        <p className="text-[11px] text-gray-500">
-                          {t.participantWhatsapp} · {t.buyer.email}
-                        </p>
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-700">
-                        {t.quota.meetingPointName}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-700">
-                          {t.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-right">
-                        <select
-                          value={t.status}
-                          onChange={(e) =>
-                            ticketStatusMutation.mutate({
-                              ticketId: t.id,
-                              status: e.target.value as
-                                | 'PENDING'
-                                | 'PAID'
-                                | 'CANCELLED',
-                            })
-                          }
-                          className="rounded border border-gray-300 px-2 py-1 text-[11px]"
-                        >
-                          <option value="PENDING">PENDING</option>
-                          <option value="PAID">PAID</option>
-                          <option value="CANCELLED">CANCELLED</option>
-                        </select>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
         </div>
       )}
     </div>

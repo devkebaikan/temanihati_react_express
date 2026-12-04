@@ -10,9 +10,11 @@ import { AdminAmalansPage } from './features/admin/AdminAmalansPage';
 import { AdminArticleFormPage } from './features/admin/AdminArticleFormPage';
 import { AdminArticlesPage } from './features/admin/AdminArticlesPage';
 import { AdminCourseFormPage } from './features/admin/AdminCourseFormPage';
+import { AdminCourseParticipantsPage } from './features/admin/AdminCourseParticipantsPage';
 import { AdminCoursesPage } from './features/admin/AdminCoursesPage';
 import { AdminDashboardPage } from './features/admin/AdminDashboardPage';
 import { AdminEventFormPage } from './features/admin/AdminEventFormPage';
+import { AdminEventParticipantsPage } from './features/admin/AdminEventParticipantsPage';
 import { AdminEventsPage } from './features/admin/AdminEventsPage';
 import { AdminHomeModalPage } from './features/admin/AdminHomeModalPage';
 import { AdminInvoicesPage } from './features/admin/AdminInvoicesPage';
@@ -61,11 +63,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Standalone Auth Routes (without public header & footer) */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
         {/* Public Routes */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
           <Route path="/quran" element={<QuranListPage />} />
           <Route path="/quran/:surahNumber" element={<QuranDetailPage />} />
           <Route path="/doa" element={<DoaPage />} />
@@ -118,10 +122,18 @@ export default function App() {
             <Route path="/temanimin/courses" element={<AdminCoursesPage />} />
             <Route path="/temanimin/courses/new" element={<AdminCourseFormPage />} />
             <Route path="/temanimin/courses/:id/edit" element={<AdminCourseFormPage />} />
+            <Route
+              path="/temanimin/courses/:id/participants"
+              element={<AdminCourseParticipantsPage />}
+            />
 
             <Route path="/temanimin/events" element={<AdminEventsPage />} />
             <Route path="/temanimin/events/new" element={<AdminEventFormPage />} />
             <Route path="/temanimin/events/:id/edit" element={<AdminEventFormPage />} />
+            <Route
+              path="/temanimin/events/:id/participants"
+              element={<AdminEventParticipantsPage />}
+            />
 
             <Route path="/temanimin/users" element={<AdminUsersPage />} />
 

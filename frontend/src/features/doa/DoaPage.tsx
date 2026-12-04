@@ -183,8 +183,9 @@ export function DoaPage() {
         description="Kumpulan dzikir pagi, dzikir petang, dan doa harian lengkap dengan penghitung tasbih interaktif di Temani Hati."
       />
       {/* Header */}
-      <section className="card bg-petal-soft relative">
-        <div className="absolute right-5 top-5">
+      <section className="card bg-petal-soft">
+        <div className="flex items-center justify-between gap-3">
+          <span className="section-label !mb-0">Dzikir &amp; Doa Harian</span>
           <ShareButton
             iconOnly
             title="Doa & Dzikir Harian - Temani Hati"
@@ -192,68 +193,78 @@ export function DoaPage() {
             label="Bagikan Halaman Doa & Dzikir"
           />
         </div>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between pr-10 md:pr-0">
-          <div>
-            <span className="section-label">Dzikir &amp; Doa Harian</span>
-            <h1 className="font-display text-3xl font-semibold text-[#2b1722] sm:text-4xl">
+
+        <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-semibold text-[#2b1722] sm:text-3xl lg:text-4xl">
               Doa &amp; Al-Ma&apos;tsurat
             </h1>
-            <p className="mt-1.5 text-sm text-[#6c5260] max-w-xl">
+            <p className="mt-1.5 text-sm text-[#6c5260] max-w-xl leading-relaxed">
               Tenangkan hati dengan dzikir pagi, dzikir petang, dan kumpulan doa
               pilihan lengkap dengan penghitung tasbih interaktif.
             </p>
           </div>
 
           {activeTab !== 'doa' && (
-            <div className="rounded-2xl border border-[#ebd9e0] bg-white px-4 py-3 text-right shadow-sm">
-              <p className="text-[11px] font-medium text-[#6c5260]">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ebd9e0] bg-white px-4 py-2.5 shadow-sm md:block md:shrink-0 md:py-3 md:text-right">
+              <p className="text-xs md:text-[11px] font-medium text-[#6c5260]">
                 Progres {activeTab === 'pagi' ? 'Dzikir Pagi' : 'Dzikir Petang'}
               </p>
-              <p className="text-lg font-display font-semibold text-[#be416a]">
+              <p className="font-display text-base md:text-lg font-semibold text-[#be416a] tabular-nums">
                 {completedDzikirCount} / {dzikirList.length} Bacaan
               </p>
             </div>
           )}
         </div>
 
-        {/* Tabs */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-full border border-[#ebd9e0] bg-white p-1">
+        {/* Tabs & Teman Langkah Action */}
+        <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div
+            role="tablist"
+            aria-label="Pilih kategori bacaan"
+            className="grid w-full grid-cols-3 rounded-full border border-[#ebd9e0] bg-white p-1 sm:inline-flex sm:w-auto"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'pagi'}
               onClick={() => handleTabChange('pagi')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-semibold transition-colors sm:px-4 sm:py-1.5 sm:text-xs ${
                 activeTab === 'pagi'
-                  ? 'bg-[#be416a] text-white'
+                  ? 'bg-[#be416a] text-white shadow-sm'
                   : 'text-[#6c5260] hover:text-[#be416a]'
               }`}
             >
-              <SunHorizon size={15} />
-              <span>Dzikir Pagi</span>
+              <SunHorizon size={15} className="hidden sm:block shrink-0" aria-hidden="true" />
+              <span className="truncate">Dzikir Pagi</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'petang'}
               onClick={() => handleTabChange('petang')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-semibold transition-colors sm:px-4 sm:py-1.5 sm:text-xs ${
                 activeTab === 'petang'
-                  ? 'bg-[#be416a] text-white'
+                  ? 'bg-[#be416a] text-white shadow-sm'
                   : 'text-[#6c5260] hover:text-[#be416a]'
               }`}
             >
-              <MoonStars size={15} />
-              <span>Dzikir Petang</span>
+              <MoonStars size={15} className="hidden sm:block shrink-0" aria-hidden="true" />
+              <span className="truncate">Dzikir Petang</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'doa'}
               onClick={() => handleTabChange('doa')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-semibold transition-colors sm:px-4 sm:py-1.5 sm:text-xs ${
                 activeTab === 'doa'
-                  ? 'bg-[#be416a] text-white'
+                  ? 'bg-[#be416a] text-white shadow-sm'
                   : 'text-[#6c5260] hover:text-[#be416a]'
               }`}
             >
-              <HandsPraying size={15} />
-              <span>Kumpulan Doa</span>
+              <HandsPraying size={15} className="hidden sm:block shrink-0" aria-hidden="true" />
+              <span className="truncate">Kumpulan Doa</span>
             </button>
           </div>
 
@@ -262,20 +273,20 @@ export function DoaPage() {
               type="button"
               disabled={matchingLjAmalan.isCompleted || markLjMutation.isPending}
               onClick={() => markLjMutation.mutate()}
-              className={
+              className={`w-full justify-center sm:w-auto ${
                 matchingLjAmalan.isCompleted
                   ? 'btn-outline text-xs px-4 py-2 !border-emerald-300 !text-emerald-700'
                   : 'btn-primary text-xs px-4 py-2'
-              }
+              }`}
             >
               {matchingLjAmalan.isCompleted ? (
                 <>
-                  <CheckCircle size={15} weight="fill" />
+                  <CheckCircle size={15} weight="fill" aria-hidden="true" />
                   <span>Sudah Selesai di Teman Langkah</span>
                 </>
               ) : (
                 <>
-                  <Sparkle size={15} weight="fill" />
+                  <Sparkle size={15} weight="fill" aria-hidden="true" />
                   <span>Tandai Selesai di Teman Langkah</span>
                 </>
               )}

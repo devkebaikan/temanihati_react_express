@@ -42,8 +42,8 @@ export function QuranListPage() {
       <section className="card bg-petal-soft">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="section-label">Mushaf Digital · Kemenag RI</span>
-            <h1 className="font-display text-3xl font-semibold text-[#2b1722] sm:text-4xl">
+            <span className="section-label">Mushaf Digital</span>
+            <h1 className="font-display text-xl font-semibold text-[#2b1722] sm:text-4xl">
               Al-Qur&apos;an Al-Karim
             </h1>
             <p className="mt-1.5 text-sm text-[#6c5260]">
@@ -88,7 +88,7 @@ export function QuranListPage() {
             />
           </div>
 
-          <div className="inline-flex rounded-full border border-[#ebd9e0] bg-white p-1">
+          <div className="inline-flex justify-between rounded-full border border-[#ebd9e0] bg-white p-1">
             {[
               { id: 'ALL', label: 'Semua' },
               { id: 'Mekah', label: 'Makkiyah' },
@@ -98,7 +98,7 @@ export function QuranListPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id as RevelationFilter)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-xs w-full font-semibold transition-colors ${
                   filter === tab.id
                     ? 'bg-[#be416a] text-white'
                     : 'text-[#6c5260] hover:text-[#be416a]'

@@ -30,8 +30,6 @@ import { MobileBottomNav } from './MobileBottomNav';
 const navLinks = [
   { to: '/', label: 'Beranda', icon: House, end: true },
   { to: '/teman-langkah', label: 'Teman Langkah', icon: Sparkle },
-  { to: '/events', label: 'Kegiatan', icon: CalendarBlank },
-  { to: '/articles', label: 'Jurnal', icon: Article },
 ];
 
 const belajarDropdownLinks = [
@@ -55,6 +53,21 @@ const belajarDropdownLinks = [
   },
 ];
 
+const jelajahDropdownLinks = [
+  {
+    to: '/events',
+    label: 'Kegiatan',
+    desc: 'Agenda kajian, kelas langsung, & silaturahmi',
+    icon: CalendarBlank,
+  },
+  {
+    to: '/articles',
+    label: 'Jurnal',
+    desc: 'Artikel, refleksi, & tulisan inspiratif',
+    icon: Article,
+  },
+];
+
 const tentangDropdownLinks = [
   { to: '/tentang', label: 'Tentang Kami', desc: 'Visi, misi, dan perjalanan Temani Hati' },
   { to: '/komunitas', label: 'Komunitas', desc: 'Ruang ukhuwah, Mood Circle, & program' },
@@ -72,6 +85,8 @@ export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [belajarOpen, setBelajarOpen] = useState(false);
   const [mobileBelajarOpen, setMobileBelajarOpen] = useState(false);
+  const [jelajahOpen, setJelajahOpen] = useState(false);
+  const [mobileJelajahOpen, setMobileJelajahOpen] = useState(false);
   const [tentangOpen, setTentangOpen] = useState(false);
   const [mobileTentangOpen, setMobileTentangOpen] = useState(false);
   const [dashOpen, setDashOpen] = useState(false);
@@ -80,6 +95,7 @@ export function PublicLayout() {
   const { isInstalled, isIosSafari, triggerInstall } = usePwaStore();
 
   const belajarRef = useRef<HTMLDivElement | null>(null);
+  const jelajahRef = useRef<HTMLDivElement | null>(null);
   const tentangRef = useRef<HTMLDivElement | null>(null);
   const dashRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -93,23 +109,31 @@ export function PublicLayout() {
     location.pathname.startsWith('/quran') ||
     location.pathname.startsWith('/doa') ||
     location.pathname.startsWith('/courses');
+  const isJelajahActive =
+    location.pathname.startsWith('/events') ||
+    location.pathname.startsWith('/articles');
   const isTentangActive =
     location.pathname === '/tentang' || location.pathname === '/komunitas';
 
   useEffect(() => {
     setBelajarOpen(false);
+    setJelajahOpen(false);
     setTentangOpen(false);
     setDashOpen(false);
     setMobileMenuOpen(false);
     setMobileBelajarOpen(isBelajarActive);
+    setMobileJelajahOpen(isJelajahActive);
     setMobileTentangOpen(isTentangActive);
-  }, [location.pathname, isBelajarActive, isTentangActive]);
+  }, [location.pathname, isBelajarActive, isJelajahActive, isTentangActive]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       const target = e.target as Node;
       if (belajarRef.current && !belajarRef.current.contains(target)) {
         setBelajarOpen(false);
+      }
+      if (jelajahRef.current && !jelajahRef.current.contains(target)) {
+        setJelajahOpen(false);
       }
       if (tentangRef.current && !tentangRef.current.contains(target)) {
         setTentangOpen(false);
@@ -121,6 +145,7 @@ export function PublicLayout() {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setBelajarOpen(false);
+        setJelajahOpen(false);
         setTentangOpen(false);
         setDashOpen(false);
         if (mobileMenuOpen) {
@@ -290,6 +315,74 @@ export function PublicLayout() {
                   {link.label}
                 </NavLink>
               ))}
+
+              {/* Dropdown Jelajah */}
+              <div
+                ref={jelajahRef}
+                className="relative"
+                onMouseEnter={() => setJelajahOpen(true)}
+                onMouseLeave={() => setJelajahOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setJelajahOpen((prev) => !prev)}
+                  aria-expanded={jelajahOpen}
+                  aria-haspopup="true"
+                  className={`nav-link inline-flex items-center gap-1 py-1 whitespace-nowrap ${
+                    isJelajahActive ? 'active' : ''
+                  }`}
+                >
+                  <span>Jelajah</span>
+                  <CaretDown
+                    size={13}
+                    weight="bold"
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${
+                      jelajahOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <div
+                  className={`absolute left-0 top-full pt-2.5 w-72 z-50 transition-all duration-200 ease-out motion-reduce:transition-none ${
+                    jelajahOpen
+                      ? 'opacity-100 translate-y-0 pointer-events-auto'
+                      : 'opacity-0 -translate-y-1 pointer-events-none'
+                  }`}
+                >
+                  <div className="rounded-2xl border border-[#ebd9e0] bg-white p-2 shadow-lg">
+                    {jelajahDropdownLinks.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          tabIndex={jelajahOpen ? 0 : -1}
+                          className={({ isActive }) =>
+                            `flex items-start gap-3 rounded-xl px-3.5 py-2.5 transition-colors ${
+                              isActive
+                                ? 'bg-[#f6ede9] text-[#be416a]'
+                                : 'text-[#2b1722] hover:bg-[#faf6f4]'
+                            }`
+                          }
+                        >
+                          <Icon
+                            size={18}
+                            className="mt-0.5 shrink-0 text-[#be416a]"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="text-sm font-semibold">{item.label}</p>
+                            <p className="text-xs text-[#6c5260] mt-0.5">
+                              {item.desc}
+                            </p>
+                          </div>
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
 
               {/* Dropdown Tentang */}
               <div
@@ -705,6 +798,77 @@ export function PublicLayout() {
                   </NavLink>
                 );
               })}
+
+              {/* Accordion Jelajah */}
+              <div>
+                <button
+                  type="button"
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={() => setMobileJelajahOpen((prev) => !prev)}
+                  aria-expanded={mobileJelajahOpen}
+                  className={`flex min-h-[42px] w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                    isJelajahActive
+                      ? 'bg-[#f6ede9] font-semibold text-[#be416a]'
+                      : 'text-[#2b1722] hover:bg-[#f6ede9]/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <CalendarBlank
+                      size={18}
+                      className={`shrink-0 ${
+                        isJelajahActive ? 'text-[#be416a]' : 'text-[#6c5260]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Jelajah</span>
+                  </span>
+                  <CaretDown
+                    size={14}
+                    weight="bold"
+                    aria-hidden="true"
+                    className={`text-[#6c5260] transition-transform duration-200 ${
+                      mobileJelajahOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {mobileJelajahOpen && (
+                  <div className="mt-0.5 flex flex-col gap-0.5 pl-9 pr-1">
+                    {jelajahDropdownLinks.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          tabIndex={mobileMenuOpen ? 0 : -1}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={({ isActive }) =>
+                            `flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors ${
+                              isActive
+                                ? 'bg-[#be416a] font-semibold text-white'
+                                : 'text-[#2b1722] hover:bg-[#f6ede9]/60'
+                            }`
+                          }
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <Icon
+                                size={16}
+                                weight={isActive ? 'fill' : 'regular'}
+                                className={`shrink-0 ${
+                                  isActive ? 'text-white' : 'text-[#6c5260]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span>{item.label}</span>
+                            </>
+                          )}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {/* Accordion Tentang */}
               <div>

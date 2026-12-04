@@ -21,6 +21,8 @@ import {
   handleUpdateEvent,
   handleUpdateTicketStatus,
   handleListUsers,
+  handleCreateUser,
+  handleUpdateUser,
   handleUpdateUserRole,
   handleListAmalanTemplates,
   handleCreateAmalanTemplate,
@@ -42,7 +44,9 @@ import {
 } from "./admin.controller";
 import { verifyInvoiceSchema } from "../invoices/invoices.schema";
 import {
+  createMemberSchema,
   createTemplateSchema,
+  updateMemberSchema,
   updateUserRoleSchema,
 } from "./admin-users.service";
 import { moodQuoteSchema } from "./admin-moods.service";
@@ -118,6 +122,16 @@ adminRouter.patch(
 
 // Users & AmalanTemplates
 adminRouter.get("/users", handleListUsers);
+adminRouter.post(
+  "/users",
+  validateBody(createMemberSchema),
+  handleCreateUser,
+);
+adminRouter.patch(
+  "/users/:id",
+  validateBody(updateMemberSchema),
+  handleUpdateUser,
+);
 adminRouter.patch(
   "/users/:id/role",
   validateBody(updateUserRoleSchema),

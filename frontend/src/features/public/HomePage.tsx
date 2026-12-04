@@ -688,29 +688,29 @@ export function HomePage() {
 
           {/* Preview Kelas & Event Terbaru */}
           {(featuredCourses.length > 0 || featuredEvents.length > 0) && (
-            <div className="mt-16 pt-14 border-t border-[#ebd9e0]/70 space-y-10">
+            <div className="mt-16 pt-14 border-t border-[#ebd9e0]/70 space-y-10 ps-4">
               {featuredEvents.length > 0 && (
                 <div className="space-y-5">
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <span className="section-label !mb-1">Agenda Kegiatan</span>
-                      <h3 className="font-display text-2xl font-semibold text-[#2b1722]">
+                      <h3 className="font-display text-lg md:text-2xl font-semibold text-[#2b1722]">
                         Event & Gathering Terdekat
                       </h3>
                     </div>
                     <Link
                       to="/events"
-                      className="text-sm font-semibold text-[#be416a] hover:underline inline-flex items-center gap-1"
+                      className="shrink-0 hidden  text-sm font-semibold text-[#be416a] hover:underline md:inline-flex items-center gap-1"
                     >
                       Semua Event <ArrowRight size={14} />
                     </Link>
                   </div>
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                  <div className="-mx-4 flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
                     {featuredEvents.slice(0, 3).map((ev) => (
                       <Link
                         key={ev.id}
                         to={`/events/${ev.slug}`}
-                        className="card card-hover !p-0 overflow-hidden flex flex-col"
+                        className="card card-hover !p-0 overflow-hidden flex flex-col shrink-0 w-[82%] sm:w-[62%] snap-start md:w-auto"
                       >
                         {ev.bannerUrl && (
                           <img
@@ -753,6 +753,14 @@ export function HomePage() {
                       </Link>
                     ))}
                   </div>
+                  <div className="flex justify-end md:hidden">
+                    <Link
+                      to="/events"
+                      className="shrink-0 text-sm font-semibold text-[#be416a] hover:underline inline-flex items-center gap-1"
+                    >
+                      Semua Event <ArrowRight size={14} />
+                    </Link>
+                  </div>
                 </div>
               )}
 
@@ -761,23 +769,23 @@ export function HomePage() {
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <span className="section-label !mb-1">Pembinaan</span>
-                      <h3 className="font-display text-2xl font-semibold text-[#2b1722]">
+                      <h3 className="font-display text-lg md:text-2xl font-semibold text-[#2b1722]">
                         Kelas Pilihan Muslimah
                       </h3>
                     </div>
                     <Link
                       to="/courses"
-                      className="text-sm font-semibold text-[#be416a] hover:underline inline-flex items-center gap-1"
+                      className="hidden md:inline-flex shrink-0 text-sm font-semibold text-[#be416a] hover:underline items-center gap-1"
                     >
                       Semua Kelas <ArrowRight size={14} />
                     </Link>
                   </div>
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                  <div className="-mx-4 flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
                     {featuredCourses.slice(0, 3).map((course) => (
                       <Link
                         key={course.id}
                         to={`/courses/${course.slug}`}
-                        className="card card-hover !p-0 overflow-hidden flex flex-col"
+                        className="card card-hover !p-0 overflow-hidden flex flex-col shrink-0 w-[82%] sm:w-[62%] snap-start md:w-auto"
                       >
                         {course.thumbnailUrl && (
                           <img
@@ -811,6 +819,14 @@ export function HomePage() {
                         </div>
                       </Link>
                     ))}
+                  </div>
+                  <div className="flex justify-end md:hidden">
+                    <Link
+                      to="/courses"
+                      className="text-sm font-semibold text-[#be416a] hover:underline inline-flex items-center gap-1"
+                    >
+                      Semua Kelas <ArrowRight size={14} />
+                    </Link>
                   </div>
                 </div>
               )}

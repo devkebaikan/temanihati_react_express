@@ -1,4 +1,4 @@
-import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
+import { PencilSimple, Plus, Trash, Users } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -113,6 +113,12 @@ export function AdminCoursesPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        <Link
+                          to={`/temanimin/courses/${course.id}/participants`}
+                          className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-100"
+                        >
+                          <Users size={13} /> Peserta
+                        </Link>
                         <Link
                           to={`/temanimin/courses/${course.id}/edit`}
                           className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-100"

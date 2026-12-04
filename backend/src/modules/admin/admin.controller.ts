@@ -36,9 +36,11 @@ import {
 } from "../invoices/invoices.service";
 import {
   createAmalanTemplateForAdmin,
+  createMemberForAdmin,
   deleteAmalanTemplateForAdmin,
   listAmalanTemplatesForAdmin,
   listUsersForAdmin,
+  updateMemberForAdmin,
   updateUserRoleForAdmin,
 } from "./admin-users.service";
 import {
@@ -163,6 +165,19 @@ export async function handleListUsers(req: Request, res: Response) {
   const q = typeof req.query.q === "string" ? req.query.q : undefined;
   const users = await listUsersForAdmin(q);
   res.json({ success: true, data: { users } });
+}
+
+export async function handleCreateUser(req: Request, res: Response) {
+  const user = await createMemberForAdmin(req.body);
+  res.status(201).json({ success: true, data: { user } });
+}
+
+export async function handleUpdateUser(req: Request, res: Response) {
+  const user = await updateMemberForAdmin(
+    String(req.params.id ?? ""),
+    req.body,
+  );
+  res.json({ success: true, data: { user } });
 }
 
 export async function handleUpdateUserRole(

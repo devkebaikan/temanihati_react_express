@@ -47,7 +47,7 @@ export function TaakhiGroupPanel({ date }: TaakhiGroupPanelProps) {
         <div className="flex items-center gap-2">
           <UsersThree size={22} className="text-rose-600" />
           <h2 className="font-display text-lg font-semibold text-[#2b1722]">
-            Grup Teman Perjalanan (Ta&apos;akhi)
+            Grup Teman Perjalanan
           </h2>
         </div>
         <p className="mt-1 text-xs text-[#6c5260]">

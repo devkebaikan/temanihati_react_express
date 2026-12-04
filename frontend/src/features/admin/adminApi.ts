@@ -367,6 +367,42 @@ export async function fetchAdminUsers(q?: string): Promise<AdminUserItem[]> {
   return res.data.users;
 }
 
+export interface AdminMemberPayload {
+  fullName: string;
+  email: string;
+  password?: string;
+  currentCity?: string | null;
+  whatsapp?: string | null;
+  gender?: 'MALE' | 'FEMALE' | null;
+}
+
+export async function createAdminUserApi(
+  payload: AdminMemberPayload & { password: string },
+): Promise<AdminUserItem> {
+  const res = await apiFetch<ApiResponse<{ user: AdminUserItem }>>(
+    '/admin/users',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+  return res.data.user;
+}
+
+export async function updateAdminUserApi(
+  userId: string,
+  payload: AdminMemberPayload,
+): Promise<AdminUserItem> {
+  const res = await apiFetch<ApiResponse<{ user: AdminUserItem }>>(
+    `/admin/users/${userId}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    },
+  );
+  return res.data.user;
+}
+
 export async function updateAdminUserRoleApi(
   userId: string,
   role: 'MEMBER' | 'ADMIN',

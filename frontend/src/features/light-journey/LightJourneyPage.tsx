@@ -295,7 +295,7 @@ export function LightJourneyPage() {
 
       {/* Sub-Tabs (clean 3-tab segmented control, no wrapping) */}
      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border border-rose-100 bg-white p-1 shadow-card">
+        <div className="inline-flex rounded-full border border-rose-100 bg-neutral-200 p-1 shadow-card">
           {[
             { id: 'daily', label: 'Amalan Harian', icon: Sparkle },
             { id: 'recap', label: 'Rekap Bulanan', icon: CalendarBlank },
@@ -310,11 +310,11 @@ export function LightJourneyPage() {
                 onClick={() => setActiveTab(tab.id as TabKey)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-rose-500 text-white'
+                    ? 'bg-primary-500 text-white'
                     : 'text-[#6c5260] hover:text-rose-700'
                 }`}
               >
-                <Icon size={15} />
+                <Icon size={15} className='hidden md:block' />
                 <span>{tab.label}</span>
               </button>
             );

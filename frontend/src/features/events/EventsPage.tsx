@@ -29,7 +29,7 @@ export function EventsPage() {
     <div className="container-xl py-8 sm:py-12">
       <section className="card bg-petal-soft">
         <span className="section-label">Kegiatan &amp; Gathering</span>
-        <h1 className="font-display text-3xl font-semibold text-[#2b1722] sm:text-4xl">
+        <h1 className="font-display text-xl font-semibold text-[#2b1722] sm:text-4xl">
           Kegiatan Komunitas Temani Hati
         </h1>
         <p className="mt-1.5 text-sm text-[#6c5260] max-w-2xl">
@@ -52,7 +52,7 @@ export function EventsPage() {
             />
           </div>
 
-          <div className="inline-flex rounded-full border border-[#ebd9e0] bg-white p-1">
+          <div className="inline-flex rounded-full border justify-between border-[#ebd9e0] bg-white p-1">
             {[
               { id: 'all', label: 'Semua' },
               { id: 'offline', label: 'Offline' },
@@ -62,7 +62,7 @@ export function EventsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id as ModeFilter)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 w-full text-xs font-semibold transition-colors ${
                   mode === tab.id
                     ? 'bg-[#be416a] text-white'
                     : 'text-[#6c5260] hover:text-[#be416a]'

@@ -17,7 +17,6 @@ import {
   createAdminLessonApi,
   deleteAdminLessonApi,
   fetchAdminCourseById,
-  fetchCourseEnrollmentsAdmin,
   updateAdminCourseApi,
   updateAdminLessonApi,
   type AdminLessonItem,
@@ -52,12 +51,6 @@ export function AdminCourseFormPage() {
   const { data: course, isLoading } = useQuery({
     queryKey: ['admin', 'course', id],
     queryFn: () => fetchAdminCourseById(id!),
-    enabled: isEdit,
-  });
-
-  const { data: enrollments = [] } = useQuery({
-    queryKey: ['admin', 'course', id, 'enrollments'],
-    queryFn: () => fetchCourseEnrollmentsAdmin(id!),
     enabled: isEdit,
   });
 
@@ -547,72 +540,6 @@ export function AdminCourseFormPage() {
                   : 'Tambah Materi'}
             </button>
           </form>
-        </div>
-      )}
-
-      {/* Enrolled Participants Table */}
-      {isEdit && (
-        <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-          <div className="border-b border-gray-200 px-5 py-3.5">
-            <h2 className="text-base font-semibold text-gray-900">
-              Daftar Peserta Kelas ({enrollments.length})
-            </h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 text-gray-500 uppercase border-b border-gray-200">
-                <tr>
-                  <th className="px-4 py-2.5">Nama</th>
-                  <th className="px-4 py-2.5">Kontak</th>
-                  <th className="px-4 py-2.5">Domisili & Usia</th>
-                  <th className="px-4 py-2.5">Catatan</th>
-                  <th className="px-4 py-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {enrollments.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="px-4 py-6 text-center text-gray-500"
-                    >
-                      Belum ada peserta terdaftar.
-                    </td>
-                  </tr>
-                ) : (
-                  enrollments.map((en) => (
-                    <tr key={en.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-2.5 font-medium text-gray-900">
-                        {en.participantName || en.user.email}
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-600">
-                        {en.participantWhatsapp || '-'} ·{' '}
-                        {en.participantEmail || en.user.email}
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-600">
-                        {en.participantCity || '-'}
-                        {en.participantAge ? ` (${en.participantAge} th)` : ''}
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-500 max-w-[200px] truncate">
-                        {en.notes || '-'}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            en.status === 'PAID'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-amber-50 text-amber-800'
-                          }`}
-                        >
-                          {en.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
         </div>
       )}
     </div>

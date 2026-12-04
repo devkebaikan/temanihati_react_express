@@ -52,9 +52,9 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <section className="card bg-petal-soft">
-        <span className="section-label">Assalamu&apos;alaikum</span>
+        <span className="section-label">Dashboard</span>
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2b1722]">
-          Selamat datang kembali,{' '}
+          Selamat datang,{' '}
           <span className="italic font-normal text-[#be416a]">{name}</span>
         </h1>
         <p className="mt-2 max-w-xl text-sm text-[#6c5260]">
@@ -76,8 +76,8 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Link to="/teman-langkah" className="card card-hover block">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-[#2b1722]">
+          <div className="flex flex-col md:flex-row gap-2 items-start md:items-center justify-start md:justify-between">
+            <h2 className="font-display text-lg md:text-lg font-semibold text-[#2b1722]">
               Teman Langkah Hari Ini
             </h2>
             <span className="tag gap-1">
@@ -108,7 +108,6 @@ export function DashboardPage() {
 
       <section className="card">
         <div className="flex items-center gap-2">
-          <Heart size={20} weight="fill" className="text-[#be416a]" />
           <h2 className="font-display text-lg sm:text-xl font-semibold text-[#2b1722]">
             Bagaimana suasana hatimu hari ini?
           </h2>
