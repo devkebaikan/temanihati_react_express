@@ -17,6 +17,8 @@ import {
 } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
+import { ShareButton } from '../../components/ui/ShareModal';
 import { getHijriDateInfo, getLocalDateString } from '../../lib/date';
 import { useAuthStore } from '../../stores/authStore';
 import {
@@ -176,9 +178,21 @@ export function DoaPage() {
 
   return (
     <div className="container-xl py-8 sm:py-12">
+      <SeoHead
+        title="Doa & Dzikir Harian (Al-Ma'tsurat)"
+        description="Kumpulan dzikir pagi, dzikir petang, dan doa harian lengkap dengan penghitung tasbih interaktif di Temani Hati."
+      />
       {/* Header */}
-      <section className="card bg-petal-soft">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <section className="card bg-petal-soft relative">
+        <div className="absolute right-5 top-5">
+          <ShareButton
+            iconOnly
+            title="Doa & Dzikir Harian - Temani Hati"
+            description="Dzikir pagi-petang dan kumpulan doa harian lengkap dengan tasbih interaktif"
+            label="Bagikan Halaman Doa & Dzikir"
+          />
+        </div>
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between pr-10 md:pr-0">
           <div>
             <span className="section-label">Dzikir &amp; Doa Harian</span>
             <h1 className="font-display text-3xl font-semibold text-[#2b1722] sm:text-4xl">

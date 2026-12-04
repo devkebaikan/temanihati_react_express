@@ -20,6 +20,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { fetchPublicCourses } from '../courses/coursesApi';
 import { fetchPublicEvents, fetchPublicHomeModal } from '../events/eventsApi';
 
@@ -194,6 +195,18 @@ export function HomePage() {
 
   return (
     <div>
+      <SeoHead
+        title="Temani Hati | Komunitas muslimah untuk bertumbuh, berdaya, dan berkarya dalam nilai-nilai Islam."
+        description="Temani Hati adalah ruang aman bagi muslimah untuk bertumbuh bersama Al-Qur'an, Doa & Dzikir, Teman Langkah, kelas pembinaan, dan kegiatan komunitas."
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Temani Hati',
+          url: typeof window !== 'undefined' ? window.location.origin : '',
+          description:
+            "Platform komunitas dan ruang ibadah harian muslimah Indonesia.",
+        }}
+      />
       {/* Ongoing Event Modal */}
       {modalOpen && homeModal && (
         <div

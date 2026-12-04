@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
 import { useAuthStore } from '../../stores/authStore';
+import { SeoHead } from '../seo/SeoHead';
 import { MobileBottomNav } from './MobileBottomNav';
 
 const sidebarGroups = [
@@ -84,6 +85,7 @@ export function MemberLayout() {
 
   return (
     <div className="min-h-screen flex bg-[#faf6f4] text-[#2b1722]">
+      <SeoHead title="Ruang Member" noIndex />
       {/* Desktop Sidebar (Fixed / Sticky) */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[#ebd9e0] md:bg-white/90">
         <div className="flex h-16 items-center border-b border-[#ebd9e0] px-5">

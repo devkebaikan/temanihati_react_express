@@ -180,6 +180,13 @@ export async function registerForEvent(
       throw new AppError("Kategori tiket atau kegiatan tidak ditemukan", 404);
     }
 
+    if (new Date() > quota.event.endDate) {
+      throw new AppError(
+        "Kegiatan ini sudah berakhir dan pendaftaran telah ditutup",
+        400,
+      );
+    }
+
     const existingTicket = await tx.eventTicket.findFirst({
       where: {
         eventId,

@@ -17,6 +17,7 @@ import { eventsRouter } from "./modules/events/events.routes";
 import { invoicesRouter } from "./modules/invoices/invoices.routes";
 import { lightJourneyRouter } from "./modules/light-journey/light-journey.routes";
 import { profileRouter } from "./modules/profile/profile.routes";
+import { seoRouter } from "./modules/seo/seo.routes";
 import { tadabburRouter } from "./modules/tadabbur/tadabbur.routes";
 import { uploadRouter } from "./modules/upload/upload.routes";
 
@@ -57,6 +58,7 @@ export function createApp() {
   app.use("/api/v1/light-journey", lightJourneyRouter);
   app.use("/api/v1/profile", profileRouter);
   app.use("/api/v1/tadabbur", tadabburRouter);
+  app.use("/", seoRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

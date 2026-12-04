@@ -9,6 +9,8 @@ import {
   UserPlus,
 } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
+import { ShareButton } from '../../components/ui/ShareModal';
 
 const highlights = [
   {
@@ -36,6 +38,10 @@ const highlights = [
 export function TemanLangkahPromoPage() {
   return (
     <div className="bg-gradient-to-b from-[#fbf6f8] via-white to-[#fbf6f8]">
+      <SeoHead
+        title="Teman Langkah — Tracker Ibadah & Kabar Hati Muslimah"
+        description="Catat amalan shalat, tilawah, dzikir, kabar hati, dan mode haid ramah muslimah di Teman Langkah."
+      />
       {/* Hero Promo */}
       <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 lg:pt-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
@@ -60,9 +66,9 @@ export function TemanLangkahPromoPage() {
                 <ArrowRight size={16} />
               </Link>
               <Link to="/login" className="btn-secondary">
-              <span className='hover:underline'>
-                Sudah Punya Akun? Masuk
-              </span>
+                <span className="hover:underline">
+                  Sudah Punya Akun? Masuk
+                </span>
               </Link>
             </div>
             <p className="text-xs text-[#6c5260]">
@@ -178,6 +184,11 @@ export function TemanLangkahPromoPage() {
             <Link to="/login" className="btn-secondary">
               Masuk ke Akun
             </Link>
+            <ShareButton
+              title="Teman Langkah - Temani Hati"
+              description="Tracker ibadah harian, kabar hati, dan mode haid ramah muslimah"
+              label="Bagikan ke Sahabat"
+            />
           </div>
         </div>
       </section>

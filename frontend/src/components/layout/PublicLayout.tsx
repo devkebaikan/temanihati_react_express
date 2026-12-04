@@ -5,6 +5,7 @@ import {
   CalendarBlank,
   CaretDown,
   Compass,
+  DownloadSimple,
   EnvelopeSimple,
   GraduationCap,
   House,
@@ -23,6 +24,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
 import { useAuthStore } from '../../stores/authStore';
+import { usePwaStore } from '../../stores/pwaStore';
 import { MobileBottomNav } from './MobileBottomNav';
 
 const navLinks = [
@@ -73,6 +75,9 @@ export function PublicLayout() {
   const [tentangOpen, setTentangOpen] = useState(false);
   const [mobileTentangOpen, setMobileTentangOpen] = useState(false);
   const [dashOpen, setDashOpen] = useState(false);
+  const [pwaManualHint, setPwaManualHint] = useState(false);
+
+  const { isInstalled, isIosSafari, triggerInstall } = usePwaStore();
 
   const belajarRef = useRef<HTMLDivElement | null>(null);
   const tentangRef = useRef<HTMLDivElement | null>(null);
@@ -823,6 +828,35 @@ export function PublicLayout() {
               </div>
             )}
           </nav>
+
+          {/* Pasang Aplikasi PWA (Khusus Mobile & Tablet) */}
+          {!isInstalled && (
+            <div className="border-t border-[#ebd9e0]/70 px-4 py-3 lg:hidden">
+              <button
+                type="button"
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                onClick={async () => {
+                  const res = await triggerInstall();
+                  if (res === 'ios' || res === 'unavailable') {
+                    setPwaManualHint((prev) => !prev);
+                  } else {
+                    setMobileMenuOpen(false);
+                  }
+                }}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-2.5 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-100/80"
+              >
+                <DownloadSimple size={16} weight="bold" aria-hidden="true" />
+                <span>Pasang Aplikasi (PWA)</span>
+              </button>
+              {pwaManualHint && (
+                <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[11px] leading-relaxed text-[#6c5260] border border-rose-100">
+                  {isIosSafari
+                    ? "Ketuk ikon Bagikan di Safari lalu pilih 'Tambah ke Layar Utama'."
+                    : "Buka menu browser (⋮ / Bagikan) lalu pilih 'Install Aplikasi' atau 'Tambah ke Layar Utama'."}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="border-t border-[#ebd9e0]/70 bg-white/70 p-4">
             {user ? (

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /temanimin
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /profile
+Disallow: /tickets
+Disallow: /my-courses
+Disallow: /my-articles
+
+Sitemap: /sitemap.xml

@@ -5,7 +5,9 @@ import App from './App.tsx';
 import './index.css';
 import { bootstrapAuthSession } from './lib/api.ts';
 import { queryClient } from './lib/queryClient.ts';
+import { initPwaListeners } from './stores/pwaStore.ts';
 
+initPwaListeners();
 void bootstrapAuthSession();
 
 createRoot(document.getElementById('root')!).render(

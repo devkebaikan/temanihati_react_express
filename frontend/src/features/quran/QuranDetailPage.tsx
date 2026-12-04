@@ -12,6 +12,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
+import { ShareButton } from '../../components/ui/ShareModal';
 import { useAudioPlayerStore } from '../../stores/audioPlayerStore';
 import {
   fetchSurahDetail,
@@ -169,6 +171,10 @@ export function QuranDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <SeoHead
+        title={`Surah ${surah.namaLatin} (${surah.arti})`}
+        description={`Baca Surah ${surah.namaLatin} (${surah.jumlahAyat} ayat) lengkap dengan terjemahan Indonesia, latin, dan murottal audio di Temani Hati.`}
+      />
       <audio
         ref={audioRef}
         onEnded={() => setPlayback(null, false)}
@@ -197,7 +203,15 @@ export function QuranDetailPage() {
             </h1>
             <p className="text-sm text-[#6c5260]">{surah.arti}</p>
           </div>
-          <p className="font-arabic text-4xl text-[#982d50]">{surah.nama}</p>
+          <div className="flex items-center gap-3">
+            <p className="font-arabic text-4xl text-[#982d50]">{surah.nama}</p>
+            <ShareButton
+              iconOnly
+              title={`Surah ${surah.namaLatin} (${surah.arti})`}
+              description={`Baca dan dengarkan Al-Qur'an Surah ${surah.namaLatin} di Temani Hati`}
+              label="Bagikan Surah"
+            />
+          </div>
         </div>
 
         {/* Audio & Display Controls */}

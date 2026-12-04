@@ -103,6 +103,7 @@ export function EventRegisterPage() {
 
   const selectedQuota = event.quotas.find((q) => q.id === selectedQuotaId);
   const existingReg = event.userRegistration;
+  const isExpired = new Date() > new Date(event.endDate);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 space-y-6">
@@ -198,6 +199,19 @@ export function EventRegisterPage() {
                 Lihat Tiket Saya
               </Link>
             )}
+          </div>
+        ) : isExpired ? (
+          <div className="rounded-2xl bg-gray-50 border border-gray-200 p-6 text-center space-y-3">
+            <h2 className="font-display text-xl font-semibold text-[#2b1722]">
+              Pendaftaran Ditutup
+            </h2>
+            <p className="text-sm text-[#6c5260]">
+              Kegiatan ini sudah berakhir dan tidak lagi menerima pendaftaran
+              peserta baru.
+            </p>
+            <Link to="/events" className="btn-secondary inline-flex">
+              Lihat Kegiatan Lainnya
+            </Link>
           </div>
         ) : (
           <form

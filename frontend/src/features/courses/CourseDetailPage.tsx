@@ -13,7 +13,9 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { ImageLightbox } from '../../components/ui/ImageLightbox';
+import { ShareButton } from '../../components/ui/ShareModal';
 import {
   toGoogleDrivePreviewUrl,
   toYouTubeEmbedUrl,
@@ -95,6 +97,18 @@ export function CourseDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+      <SeoHead
+        title={course.title}
+        description={course.description.slice(0, 155)}
+        image={course.thumbnailUrl}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: course.title,
+          description: course.description,
+          provider: { '@type': 'Organization', name: 'Temani Hati' },
+        }}
+      />
       <Link
         to="/courses"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6c5260] hover:text-[#2b1722]"
@@ -216,6 +230,15 @@ export function CourseDetailPage() {
                 </Link>
               </div>
             )}
+
+            <div className="border-t border-rose-100 pt-3">
+              <ShareButton
+                title={course.title}
+                description="Ikuti kelas pembinaan di Temani Hati"
+                label="Bagikan Kelas Ini"
+                className="btn-secondary gap-6 flex items-center justify-center  w-full text-xs"
+              />
+            </div>
           </div>
         </div>
       </section>

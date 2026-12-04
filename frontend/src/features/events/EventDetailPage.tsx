@@ -11,7 +11,9 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { ImageLightbox } from '../../components/ui/ImageLightbox';
+import { ShareButton } from '../../components/ui/ShareModal';
 import { useAuthStore } from '../../stores/authStore';
 import { fetchEventBySlug } from './eventsApi';
 
@@ -47,9 +49,29 @@ export function EventDetailPage() {
 
   const reg = event.userRegistration;
   const hasAvailableQuota = event.quotas.some((q) => q.remainingQuota > 0);
+  const isExpired = new Date() > new Date(event.endDate);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+      <SeoHead
+        title={event.title}
+        description={event.description.slice(0, 155)}
+        image={event.bannerUrl}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Event',
+          name: event.title,
+          description: event.description,
+          startDate: event.startDate,
+          endDate: event.endDate,
+          eventAttendanceMode: event.isOnline
+            ? 'https://schema.org/OnlineEventAttendanceMode'
+            : 'https://schema.org/OfflineEventAttendanceMode',
+          location: event.location
+            ? { '@type': 'Place', name: event.location }
+            : undefined,
+        }}
+      />
       <Link
         to="/events"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6c5260] hover:text-[#2b1722]"
@@ -81,6 +103,11 @@ export function EventDetailPage() {
             <span className="section-label !mb-0">
               {event.isOnline ? 'Kegiatan Online' : 'Kegiatan Offline'}
             </span>
+            {isExpired && (
+              <span className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
+                Kegiatan Berakhir
+              </span>
+            )}
             {reg?.status === 'PAID' && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
                 <CheckCircle size={14} weight="fill" /> Sudah Terdaftar
@@ -206,11 +233,13 @@ export function EventDetailPage() {
                 Pendaftaran Kegiatan
               </h2>
               <p className="text-xs text-[#6c5260]">
-                {hasAvailableQuota
-                  ? 'Lengkapi data diri peserta di halaman pendaftaran untuk mendapatkan tiket kegiatan.'
-                  : 'Maaf, seluruh kuota kegiatan ini sudah penuh.'}
+                {isExpired
+                  ? 'Kegiatan ini telah berakhir sehingga pendaftaran sudah ditutup.'
+                  : hasAvailableQuota
+                    ? 'Lengkapi data diri peserta di halaman pendaftaran untuk mendapatkan tiket kegiatan.'
+                    : 'Maaf, seluruh kuota kegiatan ini sudah penuh.'}
               </p>
-              {hasAvailableQuota && (
+              {!isExpired && hasAvailableQuota && (
                 <Link
                   to={user ? `/events/${event.slug}/register` : '/login'}
                   className="btn-primary w-full justify-center text-sm"
@@ -226,6 +255,15 @@ export function EventDetailPage() {
               )}
             </div>
           )}
+
+          <div className="border-t border-rose-100 pt-3">
+            <ShareButton
+              title={event.title}
+              description="Yuk ikuti kegiatan bersama Temani Hati"
+              label="Bagikan Kegiatan Ini"
+              className="btn-secondary gap-6 flex items-center justify-center  w-full text-xs"
+            />
+          </div>
         </section>
       </div>
 

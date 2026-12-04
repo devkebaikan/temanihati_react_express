@@ -1,6 +1,8 @@
 import { ArrowLeft, PenNib } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
+import { SeoHead } from '../../components/seo/SeoHead';
+import { ShareButton } from '../../components/ui/ShareModal';
 import { fetchArticleBySlug } from './articlesApi';
 
 export function ArticleDetailPage() {
@@ -46,25 +48,6 @@ export function ArticleDetailPage() {
     );
   }
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-  const shareLinks = [
-    {
-      label: 'Bagikan ke Twitter / X',
-      href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(shareUrl)}`,
-      text: 'Twitter',
-    },
-    {
-      label: 'Bagikan ke WhatsApp',
-      href: `https://wa.me/?text=${encodeURIComponent(`${article.title} ${shareUrl}`)}`,
-      text: 'WhatsApp',
-    },
-    {
-      label: 'Bagikan ke Facebook',
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-      text: 'Facebook',
-    },
-  ];
-
   const authorName = article.author.profile?.fullName ?? 'Tim Temani Hati';
   const formattedDate = article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString('id-ID', {
@@ -77,6 +60,20 @@ export function ArticleDetailPage() {
 
   return (
     <div className="bg-white">
+      <SeoHead
+        title={article.title}
+        description={article.excerpt}
+        image={article.coverUrl}
+        type="article"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: article.title,
+          description: article.excerpt,
+          datePublished: article.publishedAt ?? undefined,
+          author: { '@type': 'Person', name: authorName },
+        }}
+      />
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
@@ -181,29 +178,26 @@ export function ArticleDetailPage() {
             {article.content}
           </div>
 
-          {/* Share */}
-          <div className="mt-12 pt-8 border-t border-[#ebd9e0]/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p className="text-sm font-semibold text-[#2b1722]">
-              Bagikan artikel ini
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {shareLinks.map(({ label, href, text }) => (
-                <a
-                  key={text}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="btn-outline text-xs px-4 py-2"
-                >
-                  {text}
-                </a>
-              ))}
+          {/* Share & Back Bar */}
+          <div className="mt-12 rounded-2xl border border-[#ebd9e0] bg-[#faf6f4] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="font-display text-base font-semibold text-[#2b1722]">
+                Artikel ini bermanfaat?
+              </p>
+              <p className="mt-0.5 text-xs text-[#6c5260]">
+                Bagikan kepada sahabat atau keluarga agar kebaikannya terus mengalir.
+              </p>
             </div>
+            <ShareButton
+              title={article.title}
+              description={article.excerpt}
+              label="Bagikan Artikel"
+              className="btn-outline text-xs px-5 py-2.5 shrink-0 w-full sm:w-auto"
+            />
           </div>
 
           {/* Back link */}
-          <div className="mt-10">
+          <div className="mt-8">
             <Link
               to="/articles"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#be416a] hover:underline"

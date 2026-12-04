@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
 import { useAuthStore } from '../../stores/authStore';
+import { SeoHead } from '../seo/SeoHead';
 
 const adminNav = [
   { to: '/temanimin', label: 'Ringkasan', icon: ChartPieSlice, end: true },
@@ -75,6 +76,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-[#faf6f4] text-[#2b1722]">
+      <SeoHead title="Admin Panel" noIndex />
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[#ebd9e0] md:bg-white">
         <div className="flex h-16 items-center gap-2.5 border-b border-[#ebd9e0] px-5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#be416a] text-white">

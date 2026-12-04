@@ -209,10 +209,12 @@ export function LightJourneyPage() {
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-surface-700">
           Teman Langkah
         </h1>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-50 px-3 py-1 text-xs font-semibold text-surface-700 border border-surface-300 shadow-sm">
-          <Flame size={14} weight="fill" className="text-accent-500" />
-          <span>{overview.streak} Hari Streak</span>
-        </span>
+        <div className="flex items-center gap-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-50 px-3 py-1 text-xs font-semibold text-surface-700 border border-surface-300 shadow-sm">
+            <Flame size={14} weight="fill" className="text-accent-500" />
+            <span>{overview.streak} Hari Streak</span>
+          </span>
+        </div>
       </div>
 
       {/* Top Split: Unified Prayer+Date Hero (Left) + 7-Day Calendar & Haid Mode (Right) */}
